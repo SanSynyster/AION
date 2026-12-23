@@ -1,0 +1,36 @@
+[project]
+name = "aion"
+version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+description = "A modular AI research and intelligence platform built with LangChain and LangGraph."
+readme = "README.md"
+authors = [
+    { name = "Sahab Taali" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "langchain-core==1.9.4",
+    "langchain>=1.6.0",
+    "langchain-ollama>=1.2.0",
+    "langgraph>=1.3.3",
+    "pydantic>=2.14.4",
+    "httpx>=0.27,<1",
+    "beautifulsoup4>=4.13,<5",
+    "pypdf>=6.19,<8",
+    "langgraph-checkpoint-sqlite>=3.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ollama==0.6.5",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+studio = [
+    "langgraph-cli[inmem]>=0.5.1",
+]

@@ -1,0 +1,10 @@
+{
+  "question": "Calculate the mean of 70%, 80% and 90%, then calculate the relative percentage improvement from that mean to 92%.",
+  "interaction_profile": "autonomous",
+  "configuration": {
+    "response_path": "research",
+    "verification_mode": "deterministic",
+    "model_call_budget": 12,
+    "reserved_synthesis_calls": 1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "question": "Calculate the accuracy of a classifier that made 80 correct predictions.",
+  "interaction_profile": "autonomous",
+  "intervention_context": {
+    "required_inputs": {
+      "total_predictions": {"type": "integer", "minimum": 80}
+    },
+    "known_inputs": {"correct_predictions": 80},
+    "investigation_proposal": {"strategy": "calculate accuracy using the user-provided denominator"},
+    "proposed_operation_id": "accuracy-80-correct",
+    "proposed_resource_estimate": {"action_dispatches": 1},
+    "hard_resource_limits": {"action_dispatches": 2},
+    "resource_consumption": {"action_dispatches": 0}
+  }
+}

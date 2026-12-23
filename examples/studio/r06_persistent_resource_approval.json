@@ -1,0 +1,21 @@
+{
+  "question": "How does the fixture paper describe its research method?",
+  "interaction_profile": "autonomous",
+  "interaction_policy": {
+    "profile": "autonomous",
+    "resource_approval_thresholds": {"action_dispatches": 0}
+  },
+  "intervention_context": {
+    "investigation_proposal": {"strategy": "inspect the synthetic fixture source"},
+    "proposed_operation_id": "fixture-source-inspection-v1",
+    "proposed_resource_estimate": {"action_dispatches": 1},
+    "hard_resource_limits": {"action_dispatches": 2},
+    "resource_consumption": {"action_dispatches": 0}
+  },
+  "configuration": {
+    "response_path": "research",
+    "verification_mode": "deterministic",
+    "model_call_budget": 12,
+    "reserved_synthesis_calls": 1
+  }
+}

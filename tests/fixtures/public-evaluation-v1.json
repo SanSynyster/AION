@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "aion-public-demo",
+  "content_version": "1.0.0",
+  "content_version_status": "recorded",
+  "name": "Original synthetic public evaluation demonstration",
+  "description": "Small authored examples for exercising public evaluation contracts; not a historical benchmark.",
+  "provenance": {
+    "notes": [
+      "Original synthetic public demonstration fixture; not a historical benchmark."
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "demo-concept-01",
+      "category": "conceptual",
+      "runtime_input": {
+        "question": "What does a reproducible software demonstration record?"
+      },
+      "expected_outcome": {
+        "required_answer_components": [
+          "inputs",
+          "steps",
+          "outputs"
+        ]
+      },
+      "criteria": [
+        {
+          "criterion_id": "answer-present",
+          "category": "completeness",
+          "description": "Answer identifies inputs, steps and outputs."
+        }
+      ],
+      "provenance": {
+        "designation": "new_evaluation",
+        "notes": [
+          "Original synthetic public demonstration case."
+        ]
+      }
+    },
+    {
+      "case_id": "demo-procedure-01",
+      "category": "tool_execution",
+      "runtime_input": {
+        "question": "Add 2 and 3 using the available calculator operation."
+      },
+      "expected_outcome": {
+        "numerical": [
+          {
+            "operation": "add",
+            "inputs": {
+              "left": 2,
+              "right": 3
+            },
+            "expected_output": 5
+          }
+        ],
+        "required_answer_components": [
+          "5"
+        ]
+      },
+      "required_operations": [
+        {
+          "requirement_id": "addition",
+          "operation": "calculator.add",
+          "operation_kind": "numerical",
+          "mode": "required",
+          "arguments": {
+            "left": 2,
+            "right": 3
+          }
+        }
+      ],
+      "criteria": [
+        {
+          "criterion_id": "sum-correct",
+          "category": "numerical_correctness",
+          "description": "The final answer reports 5."
+        },
+        {
+          "criterion_id": "addition-executed",
+          "category": "tool_selection_and_arguments",
+          "description": "The calculator addition is recorded with the supplied arguments."
+        }
+      ],
+      "provenance": {
+        "designation": "new_evaluation",
+        "notes": [
+          "Original synthetic public demonstration case."
+        ]
+      }
+    }
+  ]
+}

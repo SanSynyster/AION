@@ -1,0 +1,11 @@
+{
+  "dependencies": [
+    "."
+  ],
+  "graphs": {
+    "cyclic_research": "./src/aion/studio.py:cyclic_graph",
+    "autonomous_agent": "./src/aion/studio.py:autonomous_agent",
+    "persistent_research": "./src/aion/studio.py:persistent_research"
+  },
+  "env": ".env"
+}

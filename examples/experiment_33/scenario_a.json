@@ -1,0 +1,11 @@
+{
+  "question": "How do autonomous AI agents work?",
+  "findings": [],
+  "iterations": 0,
+  "target_findings": 3,
+  "max_iterations": 5,
+  "sufficient_evidence": false,
+  "status": "pending",
+  "summary": "",
+  "execution_path": []
+}

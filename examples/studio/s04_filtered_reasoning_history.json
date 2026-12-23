@@ -1,0 +1,4 @@
+{
+  "question": "A classifier achieved accuracies of 70%, 80% and 90% across three experiments. First use a tool to calculate their mean accuracy. Then use the returned mean as the original value in a percentage-change calculation, with 92% as the new value. Report the mean accuracy and relative percentage improvement.",
+  "include_reasoning_history": false
+}

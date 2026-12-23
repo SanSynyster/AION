@@ -1,0 +1,10 @@
+{
+  "question": "How does the fixture paper describe its research method?",
+  "interaction_profile": "autonomous",
+  "configuration": {
+    "response_path": "research",
+    "verification_mode": "deterministic",
+    "model_call_budget": 12,
+    "reserved_synthesis_calls": 1
+  }
+}

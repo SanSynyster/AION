@@ -1,0 +1,8 @@
+{
+  "question": "What is overfitting in machine learning?",
+  "interaction_profile": "autonomous",
+  "configuration": {
+    "response_path": "direct_conceptual",
+    "verification_mode": "none"
+  }
+}

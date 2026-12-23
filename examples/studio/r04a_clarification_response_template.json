@@ -1,0 +1,5 @@
+{
+  "decision": "provide",
+  "request_id": "<copy request_id from the current pending AION intervention>",
+  "values": {"total_predictions": 100}
+}
