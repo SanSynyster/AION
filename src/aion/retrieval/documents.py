@@ -33,6 +33,7 @@ SectionType = Literal[
     "description",
     "article_section",
     "document_text",
+    "hotpotqa_candidate_sentence",
 ]
 
 
@@ -210,6 +211,7 @@ class InspectedSource(BaseModel):
     resolved_source: SourceReference | None = None
     inspected_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     revision_id: str | None = None
+    canonical_revision_id: str | None = None
     revision_timestamp: datetime | None = None
     provider_usage_value: Decimal | None = Field(default=None, ge=0)
     provider_usage_unit: Literal["USD"] | None = None
@@ -326,7 +328,11 @@ class InspectedSource(BaseModel):
         ):
             raise ValueError("retained characters cannot exceed extracted characters")
         types = {section.section_type for section in self.sections}
-        document_types = {"article_section", "document_text"}
+        document_types = {
+            "article_section",
+            "document_text",
+            "hotpotqa_candidate_sentence",
+        }
         has_document = bool(types & document_types)
         status = self.content_availability
 

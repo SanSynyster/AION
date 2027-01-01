@@ -20,7 +20,7 @@ from aion.operation_recovery import OperationOutcomePersisted
 from aion.plan_executor import NumericalResultOutput, StepExecutionResult
 from aion.procedural_verification import verify_procedural_requirements
 from aion.production_research import ProductionResearchResult
-from aion.progressive_research import ResearchRequirement
+from aion.progressive_research import ProgressiveResearchResult, ResearchRequirement
 from aion.research_run import (
     ResearchDependencies,
     ResearchRunConfig,
@@ -427,6 +427,90 @@ def _session_from_investigation(
     return _replace(session, **changes)
 
 
+def _session_from_progressive_result(
+    session: ResearchSession,
+    result: ProgressiveResearchResult,
+    runtime: object,
+) -> ResearchSession:
+    """Persist the ordinary progressive runtime in the existing session contract."""
+    production = getattr(runtime, "production", None)
+    workspace = production.workspace.snapshot() if production is not None else None
+    ledger = production.ledger.snapshot() if production is not None else None
+    requirements = result.requirements
+    source_workspace = (
+        production.workspace.summary()
+        if production is not None
+        else (workspace.model_dump(mode="json") if workspace is not None else {})
+    )
+    evidence_ledger = (
+        ledger.model_dump(mode="json") if ledger is not None else {"evidence": []}
+    )
+    resources = result.resources.model_dump(mode="json")
+    resources.update(
+        {
+            "actual_model_invocations": sum(
+                row.get("execution") == "actual" for row in result.invocation_records
+            ),
+            "simulated_model_invocations": sum(
+                row.get("execution") == "simulated" for row in result.invocation_records
+            ),
+            "model_call_records": [dict(row) for row in result.invocation_records],
+            "production_actions": result.resources.action_dispatches,
+        }
+    )
+    investigation_data = {
+        "original_question": result.question,
+        "objectives": [],
+        "unsupported_objectives": [
+            item.model_dump(mode="json") for item in requirements if not item.supported
+        ],
+        "evidence_ledger": evidence_ledger,
+        "source_workspace": source_workspace,
+        "proposed_claims": [item.model_dump(mode="json") for item in ledger.claims]
+        if ledger is not None
+        else [],
+        "limitations": list(result.limitations),
+        "termination_reason": result.status,
+        "action_history": [item.model_dump(mode="json") for item in result.events],
+        "assessment_history": [
+            result.structural_assessment.model_dump(mode="json")
+            if hasattr(result.structural_assessment, "model_dump")
+            else result.structural_assessment
+        ],
+        "phase2_executions": [dict(item) for item in result.phase2_executions],
+        "resources": resources,
+        "trajectory": [item.model_dump(mode="json") for item in result.events],
+        "graph_transitions": ["progressive_research_completed"],
+    }
+    return _replace(
+        session,
+        status="in_progress",
+        route="research",
+        question_analysis=result.classification,
+        requirements=requirements,
+        remaining_work=tuple(item for item in requirements if not item.satisfied),
+        source_workspace=workspace,
+        evidence_ledger=ledger,
+        progress={
+            **session.progress,
+            "progressive_research_result": result.model_dump(mode="json"),
+            "phase2_executions": [dict(item) for item in result.phase2_executions],
+            "investigation_data": investigation_data,
+            "resource_measurements": resources,
+            "parent_action_dispatches_consumed": result.resources.action_dispatches,
+            "parent_action_dispatches_remaining": max(
+                0,
+                session.configuration.investigation_budgets.production_actions
+                - result.resources.action_dispatches,
+            )
+            if session.configuration is not None
+            else None,
+        },
+        termination_reason=result.status,
+        limitations=tuple(dict.fromkeys((*session.limitations, *result.limitations))),
+    )
+
+
 def _session_from_plan_result(
     session: ResearchSession,
     result: ProductionResearchResult,
@@ -650,7 +734,10 @@ def build_persistent_research_graph(
                     else {}
                 ),
             )
-        configuration = _configuration(session)
+        configuration, _phase2_runtime = dependencies.bind_phase2(
+            _configuration(session)
+        )
+        session = _replace(session, configuration=configuration)
         route, limitations = select_research_route(
             session.original_question, configuration, dependencies
         )
@@ -964,13 +1051,14 @@ def build_persistent_research_graph(
                 effective_question += "\nUser-provided clarifications: " + json.dumps(
                     session.clarifications, sort_keys=True
                 )
-            runtime = dependencies.investigation_factory(
-                question=effective_question,
-                run_id=configuration.run_id,
-                model=dependencies.model,
-                budgets=budgets,
-                model_execution_kind=dependencies.model_execution_kind,
-                overall_deadline=started
+            configuration, phase2_runtime = dependencies.bind_phase2(configuration)
+            factory_arguments = {
+                "question": effective_question,
+                "run_id": configuration.run_id,
+                "model": dependencies.model,
+                "budgets": budgets,
+                "model_execution_kind": dependencies.model_execution_kind,
+                "overall_deadline": started
                 + max(
                     0.0,
                     budgets.overall_timeout_seconds
@@ -980,7 +1068,10 @@ def build_persistent_research_graph(
                         else 0.0
                     ),
                 ),
-            )
+            }
+            if phase2_runtime is not None:
+                factory_arguments["phase2_runtime"] = phase2_runtime
+            runtime = dependencies.investigation_factory(**factory_arguments)
             production_runtime = getattr(runtime, "production", None)
             if (
                 dependencies.operation_store is not None
@@ -1000,6 +1091,8 @@ def build_persistent_research_graph(
                 result = runtime.invoke()
             if isinstance(result, ProductionResearchResult):
                 session = _session_from_plan_result(session, result, runtime)
+            elif isinstance(result, ProgressiveResearchResult):
+                session = _session_from_progressive_result(session, result, runtime)
             else:
                 if not isinstance(result, InvestigationResult):
                     result = InvestigationResult.model_validate(result)

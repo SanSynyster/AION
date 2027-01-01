@@ -16,8 +16,8 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from aion.plan_executor import (
     ActionOutcome,
     ExpectedActionFailure,
-    NumericalResultOutput,
     StepExecutionResult,
+    _step_result,
 )
 
 
@@ -316,6 +316,12 @@ class TrackedActionHandler:
                 SourceWorkspaceSnapshot.model_validate(stored.post_workspace),
                 EvidenceLedgerSnapshot.model_validate(stored.post_ledger),
             )
+            # The inner capture handler is not dispatched on reuse. Make the
+            # restored typed output visible through the same runtime observation
+            # surface as a newly completed action.
+            self.production.last_action_outputs[step.step_id] = (
+                stored.action_outcome.output
+            )
             return stored.action_outcome.model_copy(
                 update={
                     "reused_attempt_id": decision["attempt_id"],
@@ -378,27 +384,10 @@ class TrackedActionHandler:
 def _step_execution_record(
     step, outcome: ActionOutcome, run_id: str
 ) -> StepExecutionResult:
-    output = outcome.output
-    if isinstance(output, NumericalResultOutput):
-        refs, count = (), 1
-    elif hasattr(output, "candidates"):
-        refs, count = (
-            tuple(item.source_id for item in output.candidates),
-            len(output.candidates),
-        )
-    elif hasattr(output, "registered_evidence_ids"):
-        refs, count = output.registered_evidence_ids, len(output.passages)
-    elif hasattr(output, "source_id"):
-        refs, count = (output.source_id,), 1
-    else:
-        refs, count = (), 0
-    return StepExecutionResult(
-        step_id=step.step_id,
-        action=step.action,
-        status="completed",
-        output_type=output.output_type,
-        output_references=refs,
-        output_count=count,
+    return _step_result(
+        step,
+        "completed",
+        output=outcome.output,
         limitations=outcome.limitations,
         resources=outcome.resources,
         run_id=run_id,

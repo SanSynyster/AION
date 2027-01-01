@@ -11,9 +11,15 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from aion.iterative_investigation import InvestigationBudgets
+from aion.phase2_capabilities import (
+    Phase2CapabilityResolver,
+    Phase2ResearchConfiguration,
+    Phase2RuntimeDependencies,
+    ResolvedPhase2Runtime,
+)
 from aion.planned_research import _has_explicit_research_requirement
 from aion.procedural_verification import (
     ProceduralVerificationReport,
@@ -63,6 +69,19 @@ class ResearchRunConfig(BaseModel):
     response_path: Literal["automatic", "research", "direct_conceptual"] = "automatic"
     fallback_max_passages: int = Field(default=20, ge=0, le=100)
     fallback_passage_characters: int = Field(default=1200, ge=100, le=6000)
+    phase2_configuration_id: str | None = None
+    phase2_profile_id: str | None = None
+    phase2_configuration_identity: str | None = None
+
+    @model_validator(mode="after")
+    def phase2_identity_has_profile(self):
+        if self.phase2_configuration_identity is not None and not (
+            self.phase2_configuration_id or self.phase2_profile_id
+        ):
+            raise ValueError(
+                "Phase 2 configuration identity requires an explicit selection"
+            )
+        return self
 
 
 class DeterministicEvidenceReport(BaseModel):
@@ -165,6 +184,9 @@ class ResearchDependencies:
         synthesis_execution_kind: Literal["actual", "simulated"] | None = None,
         verification_execution_kind: Literal["actual", "simulated"] | None = None,
         operation_store=None,
+        operation_store_identity: str | None = None,
+        phase2_configuration: Phase2ResearchConfiguration | None = None,
+        phase2_runtime_dependencies: Phase2RuntimeDependencies | None = None,
         fail_after_operation_outcome=None,
         defer_operation_recovery: bool = False,
     ):
@@ -178,8 +200,62 @@ class ResearchDependencies:
             verification_execution_kind or model_execution_kind
         )
         self.operation_store = operation_store
+        self.operation_store_identity = operation_store_identity
+        self.phase2_configuration = phase2_configuration
+        self.phase2_runtime_dependencies = phase2_runtime_dependencies
+        if phase2_runtime_dependencies is not None and phase2_configuration is None:
+            raise ValueError("Phase 2 runtime dependencies require a configuration")
         self.fail_after_operation_outcome = fail_after_operation_outcome
         self.defer_operation_recovery = defer_operation_recovery
+
+    def bind_phase2(
+        self, configuration: ResearchRunConfig
+    ) -> tuple[ResearchRunConfig, ResolvedPhase2Runtime | None]:
+        """Resolve an explicit serializable profile selection to injected runtime objects."""
+        if (
+            configuration.phase2_profile_id is None
+            and configuration.phase2_configuration_id is None
+        ):
+            if configuration.phase2_configuration_identity is not None:
+                raise ValueError("Phase 2 fingerprint was supplied without a selection")
+            return configuration, None
+        if self.phase2_configuration is None:
+            raise ValueError(
+                "a Phase 2 profile was requested but no Phase 2 configuration is installed"
+            )
+        configured_operation_identity = (
+            self.phase2_configuration.operation_store_identity
+        )
+        if (
+            configuration.phase2_configuration_id is not None
+            and configuration.phase2_configuration_id
+            != self.phase2_configuration.configuration_id
+        ):
+            raise ValueError("requested Phase 2 configuration ID is not installed")
+        if configured_operation_identity is not None and (
+            configured_operation_identity != self.operation_store_identity
+        ):
+            raise ValueError(
+                "configured durable operation store identity is unavailable or incompatible"
+            )
+        resolver = Phase2CapabilityResolver(
+            self.phase2_configuration, self.phase2_runtime_dependencies
+        )
+        selection = (
+            resolver.resolve(
+                configuration.phase2_profile_id,
+                configuration.phase2_configuration_identity,
+            )
+            if configuration.phase2_profile_id is not None
+            else resolver.resolve_catalog(configuration.phase2_configuration_identity)
+        )
+        bound_configuration = configuration.model_copy(
+            update={
+                "phase2_configuration_id": self.phase2_configuration.configuration_id,
+                "phase2_configuration_identity": self.phase2_configuration.configuration_identity,
+            }
+        )
+        return bound_configuration, selection
 
 
 def select_research_route(
@@ -307,7 +383,33 @@ class _State(TypedDict, total=False):
 
 
 def _as_data(value):
-    return value.model_dump(mode="json") if isinstance(value, BaseModel) else value
+    data = value.model_dump(mode="json") if isinstance(value, BaseModel) else value
+    if not isinstance(data, dict):
+        return data
+    # ProgressiveResearchResult is an existing engine result with stable field
+    # names of its own. Project it into the established synthesis and run
+    # observation contract at this boundary instead of teaching downstream
+    # consumers a second workspace/question vocabulary.
+    if "question" in data and "original_question" not in data:
+        data["original_question"] = data["question"]
+    if "source_workspace_summary" in data and "source_workspace" not in data:
+        data["source_workspace"] = data["source_workspace_summary"]
+    resources = data.get("resources")
+    if isinstance(resources, dict) and "action_dispatches" in resources:
+        count = int(resources.get("action_dispatches", 0) or 0)
+        execution_kind = data.get("model_execution_kind", "simulated")
+        resources.setdefault(
+            "actual_production_action_dispatches",
+            count if execution_kind == "actual" else 0,
+        )
+        resources.setdefault(
+            "simulated_production_action_dispatches",
+            count if execution_kind != "actual" else 0,
+        )
+        resources.setdefault(
+            "observed_external_http_requests", resources.get("http_requests")
+        )
+    return data
 
 
 def _fallback(
@@ -708,6 +810,7 @@ def run_research(
     """
     if not question.strip():
         raise ValueError("question must be nonempty")
+    configuration, phase2_runtime = dependencies.bind_phase2(configuration)
     state: _State = {
         "question": question,
         "start_time": time.monotonic(),
@@ -745,18 +848,23 @@ def run_research(
         budgets = investigation_budget_for_run(configuration, remaining)
         runtime = None
         try:
-            runtime = dependencies.investigation_factory(
-                question=s["question"],
-                run_id=configuration.run_id,
-                model=dependencies.model,
-                budgets=budgets,
-                model_execution_kind=dependencies.model_execution_kind,
-                overall_deadline=s["start_time"]
+            factory_arguments = {
+                "question": s["question"],
+                "run_id": configuration.run_id,
+                "model": dependencies.model,
+                "budgets": budgets,
+                "model_execution_kind": dependencies.model_execution_kind,
+                "overall_deadline": s["start_time"]
                 + configuration.overall_timeout_seconds,
-            )
+            }
+            if phase2_runtime is not None:
+                factory_arguments["phase2_runtime"] = phase2_runtime
+            runtime = dependencies.investigation_factory(**factory_arguments)
             s["investigation_runtime"] = runtime
             s["transitions"].append("investigation_started")
             result = runtime.invoke()
+            if hasattr(result, "source_workspace_summary"):
+                result = _as_data(result)
             s["investigation"] = result
             s["transitions"].append("investigation_completed")
         except Exception as exc:  # noqa: BLE001 - preserve failure and shared runtime state
@@ -1255,6 +1363,7 @@ def run_research(
         investigation_outcome={
             k: data.get(k)
             for k in (
+                "status",
                 "termination_reason",
                 "initial_execution",
                 "objectives",
@@ -1265,6 +1374,7 @@ def run_research(
                 "evidence_ledger",
                 "execution_outcomes",
                 "assessment_history",
+                "phase2_executions",
                 "resources",
             )
         }

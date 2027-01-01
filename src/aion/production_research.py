@@ -67,6 +67,11 @@ from aion.retrieval import (
     WikipediaSearchProvider,
     create_inspection_retrieval_tools,
 )
+from aion.retrieval.actions import CorpusRetrievalActionHandlers
+from aion.retrieval.dense import DenseIndexManager
+from aion.retrieval.errors import RetrievalAccessError
+from aion.retrieval.hybrid import HybridRetriever
+from aion.retrieval.lifecycle_actions import CanonicalCorpusLifecycleHandlers
 from aion.retrieval.workspace import SourceWorkspaceSnapshot
 from aion.tools import (
     ToolDomainError,
@@ -102,6 +107,27 @@ def _zero_resources(**kwargs) -> StepResourceMeasurements:
     )
 
 
+class _DeniedExternalDependency:
+    """Network-free stand-in used by explicitly restricted research runs."""
+
+    def __init__(self, provider: str) -> None:
+        self.provider = provider
+        self.last_request_count = 0
+        self.last_request_http_statuses: tuple[int, ...] = ()
+
+    def _deny(self, *_args, **_kwargs):
+        raise RetrievalAccessError(
+            self.provider, "external capability is disabled for this run"
+        )
+
+    search = _deny
+    inspect = _deny
+    fetch = _deny
+
+    def close(self) -> None:
+        return None
+
+
 class ProductionResearchRuntime(AbstractContextManager):
     """One run's source/evidence state and injected or internally owned clients."""
 
@@ -114,6 +140,10 @@ class ProductionResearchRuntime(AbstractContextManager):
         wikipedia_inspector=None,
         openalex_inspector=None,
         document_fetcher=None,
+        corpus_store=None,
+        dense_index_manager: DenseIndexManager | None = None,
+        embedding_provider=None,
+        reranker_provider=None,
         claim_model: BaseChatModel | None = None,
         model_factory: Callable[[], BaseChatModel] | None = None,
         seeded_sources: Sequence[tuple[object, str]] = (),
@@ -121,6 +151,7 @@ class ProductionResearchRuntime(AbstractContextManager):
         pdf_extractor=None,
         operation_store: SQLiteOperationStore | None = None,
         fail_after_operation_outcome=None,
+        external_capabilities_enabled: bool = True,
     ) -> None:
         self.run_id = run_id or uuid4().hex
         if not self.run_id.strip():
@@ -133,18 +164,42 @@ class ProductionResearchRuntime(AbstractContextManager):
         self.operation_store = operation_store
         self.operation_session_id = self.run_id
         self.fail_after_operation_outcome = fail_after_operation_outcome
+        self.external_capabilities_enabled = external_capabilities_enabled
         self.claim_model = claim_model
         self.model_factory = model_factory or (lambda: create_chat_model(ModelConfig()))
         self._owns_claim_model = False
         self.claim_generation_outcomes: list[dict[str, object]] = []
+        self.last_action_outputs: dict[str, object] = {}
+        self.last_action_failures: dict[str, dict[str, str]] = {}
         self._claim_invocations = 0
         self._claim_attempted = False
         self.model_invocation_records: list[dict[str, object]] = []
+        self._corpus_action_handlers = []
+        self._lifecycle_action_handlers = []
         self._model_invocation_timeout_seconds = 180.0
         self._investigation_deadline = None
         self._model_execution_kind = "simulated"
         self._html_extractor = html_extractor
         self._pdf_extractor = pdf_extractor
+        if (
+            dense_index_manager is not None
+            and corpus_store is not None
+            and dense_index_manager.store is not corpus_store
+        ):
+            raise ValueError("dense index manager must use the configured corpus store")
+        self.corpus_store = corpus_store or (
+            dense_index_manager.store if dense_index_manager is not None else None
+        )
+        self.dense_index_manager = dense_index_manager
+        self.reranker_provider = reranker_provider
+        if (
+            self.dense_index_manager is None
+            and self.corpus_store is not None
+            and embedding_provider is not None
+        ):
+            self.dense_index_manager = DenseIndexManager(
+                self.corpus_store, embedding_provider
+            )
 
         def obtain(value, factory):
             if value is not None:
@@ -153,11 +208,21 @@ class ProductionResearchRuntime(AbstractContextManager):
             self._owned.append(instance)
             return instance
 
-        self.wikipedia_provider = obtain(wikipedia_provider, WikipediaSearchProvider)
-        self.scholarly_provider = obtain(scholarly_provider, OpenAlexSearchProvider)
-        self.wikipedia_inspector = obtain(wikipedia_inspector, WikipediaInspector)
-        self.openalex_inspector = obtain(openalex_inspector, OpenAlexInspector)
-        self.document_fetcher = obtain(document_fetcher, DocumentFetcher)
+        if external_capabilities_enabled:
+            self.wikipedia_provider = obtain(
+                wikipedia_provider, WikipediaSearchProvider
+            )
+            self.scholarly_provider = obtain(scholarly_provider, OpenAlexSearchProvider)
+            self.wikipedia_inspector = obtain(wikipedia_inspector, WikipediaInspector)
+            self.openalex_inspector = obtain(openalex_inspector, OpenAlexInspector)
+            self.document_fetcher = obtain(document_fetcher, DocumentFetcher)
+        else:
+            # Do not even construct default network clients for a restricted run.
+            self.wikipedia_provider = _DeniedExternalDependency("wikipedia")
+            self.scholarly_provider = _DeniedExternalDependency("openalex")
+            self.wikipedia_inspector = _DeniedExternalDependency("wikipedia")
+            self.openalex_inspector = _DeniedExternalDependency("openalex")
+            self.document_fetcher = _DeniedExternalDependency("document")
         for reference, provenance in seeded_sources:
             self.workspace.seed(reference, provenance)
         kwargs = {}
@@ -218,7 +283,14 @@ class ProductionResearchRuntime(AbstractContextManager):
             ),
         )
         self.tools = {item.name: item for item in tools}
-        self._handlers = self._make_handlers()
+        # Existing action closures keep these handler instances. Update their
+        # state references in place so an in-flight executor also sees a
+        # restored workspace/ledger after completed-operation recovery.
+        for handler in self._corpus_action_handlers:
+            handler.workspace = workspace
+            handler.ledger = ledger
+        for handler in self._lifecycle_action_handlers:
+            handler.workspace = workspace
         self._claim_invocations = claim_generation_invocations
         self._claim_attempted = claim_attempted
         self.claim_generation_outcomes = [
@@ -254,7 +326,7 @@ class ProductionResearchRuntime(AbstractContextManager):
     def _operation_aware_handlers(self):
         if self.operation_store is None:
             return dict(self._handlers)
-        return {
+        handlers = {
             action: TrackedActionHandler(
                 handler,
                 production=self,
@@ -264,6 +336,7 @@ class ProductionResearchRuntime(AbstractContextManager):
             )
             for action, handler in self._handlers.items()
         }
+        return handlers
 
     def configure_operation_recovery(
         self,
@@ -278,6 +351,47 @@ class ProductionResearchRuntime(AbstractContextManager):
         self.operation_store = store
         self.operation_session_id = session_id
         self.fail_after_operation_outcome = fail_after_outcome
+
+    def restrict_external_capabilities(self) -> None:
+        """Deny external provider actions at dispatch for restricted runs."""
+        if self._executed:
+            raise RuntimeError("external capabilities cannot change after execution")
+        for name in (
+            "wikipedia_provider",
+            "scholarly_provider",
+            "wikipedia_inspector",
+            "openalex_inspector",
+            "document_fetcher",
+        ):
+            dependency = getattr(self, name)
+            if dependency in self._owned:
+                close = getattr(dependency, "close", None)
+                if close is not None:
+                    close()
+                self._owned.remove(dependency)
+            provider = getattr(dependency, "provider", name)
+            setattr(self, name, _DeniedExternalDependency(provider))
+        self.external_capabilities_enabled = False
+        self.tools = create_inspection_retrieval_tools(
+            workspace=self.workspace,
+            wikipedia_provider=self.wikipedia_provider,
+            scholarly_provider=self.scholarly_provider,
+            wikipedia_inspector=self.wikipedia_inspector,
+            openalex_inspector=self.openalex_inspector,
+            document_fetcher=self.document_fetcher,
+            **(
+                {"html_extractor": self._html_extractor}
+                if self._html_extractor is not None
+                else {}
+            ),
+            **(
+                {"pdf_extractor": self._pdf_extractor}
+                if self._pdf_extractor is not None
+                else {}
+            ),
+        )
+        self.tools = {item.name: item for item in self.tools}
+        self._handlers = self._make_handlers()
 
     def restore_workspace_and_ledger(
         self,
@@ -760,7 +874,7 @@ class ProductionResearchRuntime(AbstractContextManager):
                 resources=base_resources,
             )
 
-        return {
+        handlers = {
             "search_general_information": search("search_wikipedia"),
             "search_scholarly_literature": search("search_scholarly_literature"),
             "inspect_source": inspect,
@@ -772,6 +886,81 @@ class ProductionResearchRuntime(AbstractContextManager):
             "calculate_accuracy": numerical("calculate_accuracy"),
             "generate_structured_claims": claims,
         }
+        if not self.external_capabilities_enabled:
+            for action in (
+                "search_general_information",
+                "search_scholarly_literature",
+                "inspect_source",
+                "retrieve_document",
+            ):
+
+                def deny_external(step, inputs, context, *, _action=action):
+                    raise ExpectedActionFailure(
+                        "external_capability_denied",
+                        f"restricted experiment denied external action {_action}",
+                        resources=StepResourceMeasurements(
+                            model_invocations=0,
+                            tool_requests=0,
+                            http_requests=0,
+                            input_tokens=0,
+                            output_tokens=0,
+                        ),
+                    )
+
+                handlers[action] = deny_external
+        if self.corpus_store is not None:
+            from aion.retrieval.adaptive_actions import AdaptiveResearchActionHandler
+
+            hybrid = (
+                HybridRetriever(self.corpus_store, self.dense_index_manager)
+                if self.dense_index_manager is not None
+                else None
+            )
+            corpus_handlers = CorpusRetrievalActionHandlers(
+                retriever=self.corpus_store,
+                resolver=self.corpus_store,
+                ledger=self.ledger,
+                workspace=self.workspace,
+                dense_retriever=self.dense_index_manager,
+                hybrid_retriever=hybrid,
+                reranker_provider=self.reranker_provider,
+            )
+            self._corpus_action_handlers.append(corpus_handlers)
+            handlers.update(corpus_handlers.handlers)
+            lifecycle_handlers = CanonicalCorpusLifecycleHandlers(
+                workspace=self.workspace,
+                corpus_store=self.corpus_store,
+                dense_index_manager=self.dense_index_manager,
+            )
+            self._lifecycle_action_handlers.append(lifecycle_handlers)
+            handlers.update(lifecycle_handlers.handlers)
+            handlers["adaptive_retrieve"] = AdaptiveResearchActionHandler(
+                store=self.corpus_store,
+                dense_index=self.dense_index_manager,
+                hybrid_retriever=hybrid,
+                reranker_provider=self.reranker_provider,
+            )
+        self.last_action_outputs = {}
+        self.last_action_failures = {}
+        captured = {}
+        for action, handler in handlers.items():
+
+            def capture(step, inputs, context, *, _handler=handler, _action=action):
+                action_id = step.step_id if step is not None else _action
+                try:
+                    outcome = _handler(step, inputs, context)
+                except ExpectedActionFailure as error:
+                    self.last_action_failures[action_id] = {
+                        "category": error.category,
+                        "message": str(error),
+                    }
+                    raise
+                else:
+                    self.last_action_outputs[action_id] = outcome.output
+                    return outcome
+
+            captured[action] = capture
+        return captured
 
     def execute(
         self, plan: ExecutableResearchPlan, *, budget: PlanExecutionBudget | None = None

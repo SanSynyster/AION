@@ -72,6 +72,7 @@ class SynthesisContext(BaseModel):
         "characters_divided_by_four_proxy"
     )
     size_estimate_kind: Literal["character_count_proxy"] = "character_count_proxy"
+    serialized_context_characters: int = Field(default=0, ge=0)
 
 
 class ResponseFinding(BaseModel):
@@ -200,6 +201,14 @@ class SynthesisRunResult(BaseModel):
     structural_validation_status: Literal["success", "failed", "not_attempted"]
     caller_wait_timed_out: bool = False
     server_cancellation_confirmed: bool = False
+    supplied_evidence_ids: tuple[str, ...] = ()
+    evidence_presentation_status: Literal[
+        "not_attempted", "invocation_attempted", "response_received"
+    ] = "not_attempted"
+    provider_receipt_status: Literal[
+        "not_attempted", "unknown", "response_received"
+    ] = "not_attempted"
+    serialized_context_characters: int = Field(default=0, ge=0)
 
 
 class SynthesisValidationError(ValueError):
@@ -241,6 +250,17 @@ def build_synthesis_context(
         aliases[alias] = record.evidence_id
         if not complete:
             truncated.append(record.evidence_id)
+        source_metadata = dict(metadata.get(record.passage.source_id, {}))
+        source_metadata.setdefault(
+            "content_availability",
+            {
+                "abstract": "abstract_available",
+                "search_snippet": "search_excerpt_only",
+                "description": "metadata_only",
+                "article_section": "partial_document_content",
+                "document_text": "partial_document_content",
+            }.get(record.passage.section_type, "content_unavailable"),
+        )
         included.append(
             IncludedPassage(
                 alias=alias,
@@ -256,11 +276,11 @@ def build_synthesis_context(
                     record.passage.content_version_id,
                     record.passage.content_version_kind,
                     record.passage.source_location_url,
-                    metadata.get(record.passage.source_id, {}),
+                    source_metadata,
                 ),
                 content_version_id=record.passage.content_version_id,
                 content_version_kind=record.passage.content_version_kind,
-                source_metadata=metadata.get(record.passage.source_id, {}),
+                source_metadata=source_metadata,
             )
         )
         char_count += candidate_size
@@ -355,7 +375,7 @@ def build_synthesis_context(
                 }
             )
     claims = list(data.get("proposed_claims", ()))[: limits.max_proposed_claims]
-    return SynthesisContext(
+    context = SynthesisContext(
         original_question=question,
         objectives=tuple(data.get("objectives", ())),
         passages=tuple(included),
@@ -369,6 +389,42 @@ def build_synthesis_context(
         limitations=tuple(dict.fromkeys(limitations)),
         estimated_characters=char_count,
         estimated_tokens=(char_count + 3) // 4,
+    )
+    # The model interface receives this exact compact JSON value. Enforce the
+    # configured character budget against that serialization, including aliases,
+    # provenance headers, limitations and JSON escaping.
+    while _serialized_evidence_characters(context) > limits.max_context_characters:
+        if not context.passages:
+            break
+        removed = context.passages[-1]
+        kept = context.passages[:-1]
+        omitted_ids = (*context.omitted_evidence_ids, removed.evidence_id)
+        aliases = {item.alias: item.evidence_id for item in kept}
+        limitations_now = tuple(
+            dict.fromkeys(
+                (
+                    *context.limitations,
+                    "Synthesis context omitted registered evidence to satisfy the exact serialized character budget.",
+                )
+            )
+        )
+        context = context.model_copy(
+            update={
+                "passages": kept,
+                "evidence_aliases": aliases,
+                "included_evidence_ids": tuple(item.evidence_id for item in kept),
+                "omitted_evidence_ids": omitted_ids,
+                "truncated_evidence_ids": tuple(
+                    identity
+                    for identity in context.truncated_evidence_ids
+                    if identity != removed.evidence_id
+                ),
+                "limitations": limitations_now,
+            }
+        )
+    serialized_count = len(render_synthesis_input(context))
+    return context.model_copy(
+        update={"serialized_context_characters": serialized_count}
     )
 
 
@@ -544,6 +600,13 @@ def render_synthesis_input(context: SynthesisContext) -> str:
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":"), default=str)
 
 
+def _serialized_evidence_characters(context: SynthesisContext) -> int:
+    payload = json.loads(render_synthesis_input(context))
+    return len(
+        json.dumps(payload["evidence"], ensure_ascii=False, separators=(",", ":"))
+    )
+
+
 def synthesize(
     investigation,
     model: BaseChatModel,
@@ -562,6 +625,8 @@ def synthesize(
         or getattr(model, "model_name", None)
         or type(model).__name__
     )
+    serialized_input = render_synthesis_input(context)
+    serialized_characters = len(serialized_input)
     if not context.passages and not context.numerical_results:
         response = validate_response(context, ResearchResponseContent(), investigation)
         data = (
@@ -580,6 +645,8 @@ def synthesize(
             elapsed_ms=0,
             structured_output_status="not_attempted",
             structural_validation_status="success",
+            serialized_context_characters=serialized_characters,
+            provider_receipt_status="not_attempted",
         )
     chain = create_synthesis_chain(model)
     started = time.monotonic()
@@ -587,7 +654,7 @@ def synthesize(
 
     def invoke_once():
         try:
-            invoke = lambda: chain.invoke({"context": render_synthesis_input(context)})
+            invoke = lambda: chain.invoke({"context": serialized_input})
             output = (
                 invocation_guard.invoke_model(invoke)
                 if invocation_guard is not None
@@ -620,6 +687,10 @@ def synthesize(
             structural_validation_status="not_attempted",
             caller_wait_timed_out=True,
             server_cancellation_confirmed=False,
+            supplied_evidence_ids=context.included_evidence_ids,
+            evidence_presentation_status="invocation_attempted",
+            serialized_context_characters=serialized_characters,
+            provider_receipt_status="unknown",
         )
     elapsed = (time.monotonic() - started) * 1000
     if kind == "error":
@@ -648,6 +719,14 @@ def synthesize(
             structural_validation_status="not_attempted",
             caller_wait_timed_out=type(exc).__name__ == "BudgetCallerTimeout",
             server_cancellation_confirmed=False,
+            supplied_evidence_ids=(
+                () if budget_rejected else context.included_evidence_ids
+            ),
+            evidence_presentation_status=(
+                "not_attempted" if budget_rejected else "invocation_attempted"
+            ),
+            serialized_context_characters=serialized_characters,
+            provider_receipt_status=("not_attempted" if budget_rejected else "unknown"),
         )
     if (
         not isinstance(output, Mapping)
@@ -672,6 +751,10 @@ def synthesize(
             elapsed_ms=elapsed,
             structured_output_status="failed",
             structural_validation_status="not_attempted",
+            supplied_evidence_ids=context.included_evidence_ids,
+            evidence_presentation_status="response_received",
+            serialized_context_characters=serialized_characters,
+            provider_receipt_status="response_received",
         )
     raw = output.get("raw")
     usage = getattr(raw, "usage_metadata", None) or {}
@@ -694,6 +777,10 @@ def synthesize(
             elapsed_ms=elapsed,
             structured_output_status="failed",
             structural_validation_status="not_attempted",
+            supplied_evidence_ids=context.included_evidence_ids,
+            evidence_presentation_status="response_received",
+            serialized_context_characters=serialized_characters,
+            provider_receipt_status="response_received",
         )
     try:
         response = validate_response(context, proposal.to_content(), investigation)
@@ -753,6 +840,10 @@ def synthesize(
             elapsed_ms=elapsed,
             structured_output_status="success",
             structural_validation_status="failed",
+            supplied_evidence_ids=context.included_evidence_ids,
+            evidence_presentation_status="response_received",
+            serialized_context_characters=serialized_characters,
+            provider_receipt_status="response_received",
         )
     return context, SynthesisRunResult(
         status="success",
@@ -765,6 +856,10 @@ def synthesize(
         elapsed_ms=elapsed,
         structured_output_status="success",
         structural_validation_status="success",
+        supplied_evidence_ids=context.included_evidence_ids,
+        evidence_presentation_status="response_received",
+        serialized_context_characters=serialized_characters,
+        provider_receipt_status="response_received",
     )
 
 

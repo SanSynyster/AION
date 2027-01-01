@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "release_version": "0.2.0",
+  "component": "transformers",
+  "previous_locked_version": "4.57.6",
+  "corrected_locked_version": "5.25.1",
+  "dependency_constraints": {
+    "transformers": ">=5.25,<5.26",
+    "sentence-transformers": ">=5.1,<6",
+    "torch": ">=2.6,<3",
+    "huggingface-hub": ">=2.4,<3"
+  },
+  "resolution_basis": "The corrected public lock selects a Transformers version outside each published affected range, with the CVE-2026-80047 code fix independently verified in the 5.25.1 installed source (upstream fix PR #48620 first shipped in 5.17.0). No advisory was suppressed. The OSV audit of the resolved lock reports zero vulnerabilities.",
+  "advisories": [
+    {
+      "cve": "CVE-2026-4372",
+      "ghsa": "GHSA-29pf-2h5f-8g72",
+      "pysec": "PYSEC-2026-2289",
+      "severity": "HIGH",
+      "affected": "transformers <5.3.0",
+      "patched": "5.3.0",
+      "resolved_by": "transformers 5.25.1",
+      "reachability": "AION's Qwen provider calls AutoModelForCausalLM.from_pretrained. The selected version is patched; existing pinned-revision, local-files-only, and trust_remote_code=False controls remain in place.",
+      "record": "https://github.com/advisories/GHSA-29pf-2h5f-8g72"
+    },
+    {
+      "cve": "CVE-2026-5241",
+      "ghsa": "GHSA-fgcw-684q-jj6r",
+      "pysec": "PYSEC-2026-2290",
+      "severity": "HIGH",
+      "affected": "transformers <5.5.0",
+      "patched": "5.5.0",
+      "resolved_by": "transformers 5.25.1",
+      "reachability": "AION does not use the LightGlue model path. The selected version is also outside the affected range.",
+      "record": "https://github.com/advisories/GHSA-fgcw-684q-jj6r"
+    },
+    {
+      "cve": "CVE-2026-9856",
+      "ghsa": "GHSA-xrqw-3rrv-vx5w",
+      "severity": "HIGH",
+      "affected": "transformers <5.10.0",
+      "patched": "5.10.0",
+      "resolved_by": "transformers 5.25.1",
+      "reachability": "The AION reranking path does not call tokenizer or processor save_pretrained. The selected version is outside the affected range.",
+      "record": "https://github.com/advisories/GHSA-xrqw-3rrv-vx5w"
+    },
+    {
+      "cve": "CVE-2026-80047",
+      "ghsa": "GHSA-x9r9-c232-4q39",
+      "severity": "HIGH",
+      "affected": "GitHub Advisory Database: transformers >=4.49.0, <=5.8.1",
+      "patched": "No patched version is listed in the GHSA record. Upstream PR #48620 changed custom-generation code loading order; source inspection confirms this fix is present in 5.25.1. The change first shipped in 5.17.0.",
+      "resolved_by": "transformers 5.25.1, verified source fix; AION does not call load_custom_generate",
+      "reachability": "AION's rerankers do not call load_custom_generate and set trust_remote_code=False. The patched upstream source checks the file and trust before fetching custom-generation code.",
+      "record": "https://github.com/advisories/ghsa-x9r9-c232-4q39",
+      "upstream_fix": "https://github.com/huggingface/transformers/pull/48620"
+    },
+    {
+      "cve": "CVE-2026-145808",
+      "ghsa": "GHSA-p9cj-vqc4-6qf6",
+      "severity": "HIGH",
+      "affected": "transformers <5.25.0",
+      "patched": "5.25.0",
+      "resolved_by": "transformers 5.25.1",
+      "reachability": "AION does not run Transformers' serve command or expose its model-loading endpoints. The selected version is outside the affected range.",
+      "record": "https://github.com/advisories/GHSA-p9cj-vqc4-6qf6"
+    },
+    {
+      "cve": "CVE-2026-1839",
+      "ghsa": "GHSA-69w3-r845-3855",
+      "pysec": "PYSEC-2026-2288",
+      "severity": "MODERATE",
+      "affected": "transformers <5.0.0rc3; unsafe Trainer RNG checkpoint load additionally concerns PyTorch <2.6",
+      "patched": "5.0.0rc3",
+      "resolved_by": "transformers 5.25.1 and PyTorch 2.16.0",
+      "reachability": "AION does not instantiate Trainer or load Trainer RNG checkpoints; locked PyTorch is >=2.6.",
+      "record": "https://github.com/advisories/GHSA-69w3-r845-3855"
+    },
+    {
+      "cve": "CVE-2025-14929",
+      "ghsa": "GHSA-8jfx-5878-hv4v",
+      "pysec": "PYSEC-2025-217",
+      "severity": "HIGH",
+      "affected": "PyPA/OSV transformers range ends at 5.0.0rc0; no fixed 4.x release",
+      "patched": "Stable transformers 5.0.0 is outside the PyPA/OSV affected range",
+      "resolved_by": "transformers 5.25.1",
+      "reachability": "AION does not use the X-CLIP checkpoint conversion path; supported rerankers are MiniLM and Qwen.",
+      "record": "https://github.com/advisories/GHSA-8jfx-5878-hv4v",
+      "osv_record": "https://osv.dev/vulnerability/PYSEC-2025-217"
+    }
+  ],
+  "audit_result": {
+    "service": "OSV via uv audit",
+    "standard_packages": 104,
+    "standard_vulnerabilities": 0,
+    "full_packages": 152,
+    "full_vulnerabilities": 0,
+    "studio_group_packages": 88,
+    "studio_group_vulnerabilities": 0,
+    "adverse_statuses": 0
+  },
+  "historical_boundary": "This inventory describes the current public v0.2.0 installation lock only. It does not identify or alter the historical AION-018 experimental environment or the dependency identities recorded with its results."
+}

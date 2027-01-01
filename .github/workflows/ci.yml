@@ -1,39 +1,45 @@
-name: deterministic CI
-
+name: Public-safe checks
 on:
   push:
-    branches: [master, main]
+    branches: [main]
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  checks:
+  python:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Python and uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+      - uses: astral-sh/setup-uv@0c5e2b8115b80b4c7c5ddf6ffdd634974642d182 # v5.4.1
         with:
           version: "0.13.15"
-          python-version: "3.12"
           enable-cache: true
-
-      - name: Install locked dependencies
-        run: uv sync --locked
-
-      - name: Check lockfile
-        run: uv lock --check
-
-      - name: Lint
-        run: uv run --locked ruff check .
-
-      - name: Check formatting
-        run: uv run --locked ruff format --check .
-
-      - name: Run deterministic tests
-        run: uv run --locked pytest -q
+      - run: uv sync --locked
+      - run: uv lock --check
+      - run: uv run --locked pytest -q
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+  studio:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-demo
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+      - uses: astral-sh/setup-uv@0c5e2b8115b80b4c7c5ddf6ffdd634974642d182 # v5.4.1
+        with:
+          version: "0.13.15"
+          enable-cache: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.15.0
+          cache: npm
+          cache-dependency-path: web-demo/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run fixtures:check
+      - run: npm run build
+      - run: npm run build:pages

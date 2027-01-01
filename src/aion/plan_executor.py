@@ -22,6 +22,7 @@ from pydantic import (
     StringConstraints,
     ValidationError,
     field_validator,
+    model_serializer,
     model_validator,
 )
 
@@ -33,9 +34,16 @@ from aion.research_plans import (
     ExecutableStep,
     OutputReference,
     OutputType,
+    ResolvedRetrievalEvidenceInputs,
+    RetrievalEvidenceInputs,
     StepExecutionResult,
     StepResourceMeasurements,
 )
+from aion.retrieval.corpus import LexicalIndexDescriptor
+from aion.retrieval.dense import DenseIndexDescriptor, MaterializationObservation
+from aion.retrieval.hybrid import HybridRetrievalResult
+from aion.retrieval.reranking.engine import LearnedRerankingResult
+from aion.retrieval.results import RetrievalResult
 
 NonEmpty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -131,6 +139,298 @@ class ClaimGenerationOutput(BaseModel):
     relationship_status: Literal["unassessed"] = "unassessed"
 
 
+class CanonicalIngestionOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    output_type: Literal["canonical_ingestion"]
+    source_id: NonEmpty
+    collection_id: NonEmpty
+    document_id: NonEmpty
+    revision_id: NonEmpty
+    metadata_snapshot_id: NonEmpty
+    observation_id: NonEmpty
+    content_availability: Literal[
+        "metadata_only",
+        "search_excerpt_only",
+        "abstract_available",
+        "partial_document_content",
+        "full_document_content",
+        "content_unavailable",
+    ]
+    section_count: StrictInt = Field(ge=1)
+    revision_reused: bool
+    membership_added: bool
+    chunking_configuration_id: NonEmpty
+    chunks_added: StrictInt = Field(ge=0)
+
+
+class PreparedRetrievalResourcesOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    output_type: Literal["prepared_retrieval_resources"]
+    collection_id: NonEmpty
+    retrieval_mode: Literal["sparse", "dense", "hybrid"]
+    chunking_configuration_id: NonEmpty
+    lexical_configuration_id: NonEmpty | None = None
+    lexical_index_identity: NonEmpty | None = None
+    dense_configuration_id: NonEmpty | None = None
+    dense_index_identity: NonEmpty | None = None
+    lexical_descriptor: LexicalIndexDescriptor | None = None
+    dense_descriptor: DenseIndexDescriptor | None = None
+    chunks_added: StrictInt = Field(ge=0)
+    lexical_index_built: bool = False
+    dense_index_built: bool = False
+    lexical_index_reused: bool = False
+    dense_index_reused: bool = False
+    embedding_observations: MaterializationObservation | None = None
+    elapsed_seconds: FiniteFloat = Field(ge=0)
+
+
+class ContextCandidateProvenance(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    child_id: NonEmpty
+    original_rank: StrictInt = Field(ge=1)
+    ranking_rank: StrictInt = Field(ge=1)
+    retrieval_configuration_id: NonEmpty | None = None
+    retrieval_index_identity: NonEmpty | None = None
+    retrieval_score: FiniteFloat | None = None
+    reranker_rank: StrictInt | None = Field(default=None, ge=1)
+    reranker_score: FiniteFloat | None = None
+    reranker_score_semantics: NonEmpty | None = None
+    reranker_configuration_identity: NonEmpty | None = None
+    reranker_model_identity: NonEmpty | None = None
+    component_provenance: dict[str, object] = Field(default_factory=dict)
+
+
+class SelectedCanonicalContextSpan(BaseModel):
+    """Small stable descriptor for one selector-authenticated canonical span."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    canonical_evidence_id: NonEmpty
+    span_identity: NonEmpty
+    source_id: NonEmpty
+    document_id: NonEmpty
+    revision_id: NonEmpty
+    section_id: NonEmpty
+    start_offset: StrictInt = Field(ge=0)
+    end_offset: StrictInt = Field(gt=0)
+    text: NonEmpty
+    text_sha256: NonEmpty
+    metadata_snapshot_id: NonEmpty | None = None
+    child_ids: tuple[NonEmpty, ...]
+    source_span_ids: tuple[NonEmpty, ...]
+    source_ranks: tuple[StrictInt, ...]
+    candidate_provenance: tuple[ContextCandidateProvenance, ...] = ()
+
+
+class ContextSelectionDecisionObservation(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    candidate_span_id: NonEmpty
+    child_id: NonEmpty
+    input_rank: StrictInt = Field(ge=1)
+    status: NonEmpty
+    reason: NonEmpty
+    resulting_cost: StrictInt = Field(ge=0)
+    adapted_span_id: NonEmpty | None = None
+
+
+class CorpusRetrievalCandidatesOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    output_type: Literal["corpus_retrieval_candidates"]
+    result: RetrievalResult | HybridRetrievalResult
+    requested_profile: str | None = None
+    effective_profile: str = "legacy"
+    effective_configuration_identity: NonEmpty | None = None
+    effective_configuration: dict[str, object] = Field(default_factory=dict)
+    retrieval_level: Literal["passage", "document"] = "passage"
+    canonical_state_identity: NonEmpty | None = None
+    resources: RetrievalActionResourceObservations = Field(
+        default_factory=lambda: RetrievalActionResourceObservations()
+    )
+    reranking: LearnedRerankingResult | None = None
+    context_selection_configuration_identity: NonEmpty | None = None
+    selected_context_spans: tuple[SelectedCanonicalContextSpan, ...] = ()
+    context_selection_decisions: tuple[ContextSelectionDecisionObservation, ...] = ()
+    context_expansion_configuration_identity: NonEmpty | None = None
+
+    @model_serializer(mode="wrap")
+    def preserve_legacy_retrieval_output_shape(self, handler):
+        payload = handler(self)
+        if self.requested_profile is None:
+            payload.pop("requested_profile", None)
+        if self.effective_profile == "legacy":
+            payload.pop("effective_profile", None)
+        if self.effective_configuration_identity is None:
+            payload.pop("effective_configuration_identity", None)
+        if not self.effective_configuration:
+            payload.pop("effective_configuration", None)
+        if self.retrieval_level == "passage":
+            payload.pop("retrieval_level", None)
+        if self.canonical_state_identity is None:
+            payload.pop("canonical_state_identity", None)
+        if self.resources == RetrievalActionResourceObservations():
+            payload.pop("resources", None)
+        if self.reranking is None:
+            payload.pop("reranking", None)
+        if self.context_selection_configuration_identity is None:
+            payload.pop("context_selection_configuration_identity", None)
+        if not self.selected_context_spans:
+            payload.pop("selected_context_spans", None)
+        if not self.context_selection_decisions:
+            payload.pop("context_selection_decisions", None)
+        if self.context_expansion_configuration_identity is None:
+            payload.pop("context_expansion_configuration_identity", None)
+        return payload
+
+
+class AdaptiveRetrievalOutput(BaseModel):
+    """Typed AION-016 terminal state plus selected canonical context handles."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    output_type: Literal["adaptive_retrieval_result"]
+    collection_id: NonEmpty
+    adaptive_request_id: NonEmpty
+    original_query_id: NonEmpty
+    exact_input_id: NonEmpty
+    effective_configuration_identity: NonEmpty
+    canonical_state_identity: NonEmpty
+    terminal_outcome: Literal[
+        "sufficient_evidence",
+        "clarification_required",
+        "insufficient_evidence",
+        "assessment_unavailable",
+        "budget_exhausted",
+        "no_meaningful_progress",
+        "unrecoverable_retrieval_failure",
+        "unsupported_request",
+        "invalid_or_incompatible_state",
+        "resource_state_unknown",
+    ]
+    terminal_reason: NonEmpty
+    requirement_set_id: NonEmpty | None = None
+    requirement_completeness: (
+        Literal["declared_complete", "possibly_incomplete", "unavailable"] | None
+    ) = None
+    sufficiency_decision: (
+        Literal["sufficient", "insufficient", "unresolved", "assessment_failed"] | None
+    ) = None
+    adaptive_action_trace: tuple[dict[str, object], ...] = ()
+    failure: NonEmpty | None = None
+    context_selection_configuration_identity: NonEmpty | None = None
+    index_identity: NonEmpty | None = None
+    retrieval_level: Literal["passage", "document"] = "passage"
+    selected_context_spans: tuple[SelectedCanonicalContextSpan, ...] = ()
+    resources: RetrievalActionResourceObservations = Field(
+        default_factory=lambda: RetrievalActionResourceObservations()
+    )
+
+
+class RetrievalActionResourceObservations(BaseModel):
+    """Retrieval-specific counts; candidate allocations are not work counts."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    retrieval_streams: StrictInt = Field(default=0, ge=0)
+    backend_retrieval_operations: StrictInt | None = Field(default=None, ge=0)
+    query_embedding_operations: StrictInt | None = Field(default=None, ge=0)
+    requested_candidate_occurrences: StrictInt = Field(default=0, ge=0)
+    returned_candidate_occurrences: StrictInt = Field(default=0, ge=0)
+    unique_canonical_candidates: StrictInt = Field(default=0, ge=0)
+    fused_requested_depth: StrictInt | None = Field(default=None, ge=0)
+    elapsed_seconds: FiniteFloat | None = Field(default=None, ge=0)
+    requested_reranking_pairs: StrictInt | None = Field(default=None, ge=0)
+    observed_reranking_pairs: StrictInt | None = Field(default=None, ge=0)
+    reranker_invocations: StrictInt | None = Field(default=None, ge=0)
+    context_expansion_operations: StrictInt | None = Field(default=None, ge=0)
+    assembled_canonical_characters: StrictInt | None = Field(default=None, ge=0)
+    unique_canonical_characters: StrictInt | None = Field(default=None, ge=0)
+    serialized_context_characters: StrictInt | None = Field(default=None, ge=0)
+
+
+class RegisteredRetrievalEvidence(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    candidate_id: NonEmpty
+    evidence_id: NonEmpty
+    document_id: NonEmpty
+    revision_id: NonEmpty
+    section_id: NonEmpty
+    start_offset: StrictInt = Field(ge=0)
+    end_offset: StrictInt = Field(gt=0)
+    source_id: NonEmpty
+    retrieval_level: Literal["passage", "document"] | None = None
+    candidate_kind: Literal["passage", "document_winning_passage"] | None = None
+    hybrid_retrieval_configuration_identity: NonEmpty | None = None
+    fusion_configuration_identity: NonEmpty | None = None
+    sparse_index_identity: NonEmpty | None = None
+    dense_index_identity: NonEmpty | None = None
+    hybrid_fused_candidate_identity: NonEmpty | None = None
+    hybrid_fused_rank: StrictInt | None = Field(default=None, ge=1)
+    hybrid_fused_score: FiniteFloat | None = None
+    hybrid_selected_component: Literal["sparse", "dense", "both"] | None = None
+    hybrid_sparse_rank: StrictInt | None = Field(default=None, ge=1)
+    hybrid_sparse_score: FiniteFloat | None = None
+    hybrid_sparse_contribution: FiniteFloat | None = None
+    hybrid_dense_rank: StrictInt | None = Field(default=None, ge=1)
+    hybrid_dense_score: FiniteFloat | None = None
+    hybrid_dense_contribution: FiniteFloat | None = None
+    context_span_identity: NonEmpty | None = None
+    context_selection_configuration_identity: NonEmpty | None = None
+    context_child_ids: tuple[NonEmpty, ...] = ()
+    context_source_span_ids: tuple[NonEmpty, ...] = ()
+    reranker_configuration_identity: NonEmpty | None = None
+    reranker_model_identity: NonEmpty | None = None
+    context_candidate_provenance: tuple[ContextCandidateProvenance, ...] = ()
+    adaptive_action_provenance: tuple[dict[str, object], ...] = ()
+
+    @model_serializer(mode="wrap")
+    def compact_hybrid_provenance(self, handler):
+        payload = handler(self)
+        for name in (
+            "retrieval_level",
+            "candidate_kind",
+            "hybrid_retrieval_configuration_identity",
+            "fusion_configuration_identity",
+            "sparse_index_identity",
+            "dense_index_identity",
+            "hybrid_fused_candidate_identity",
+            "hybrid_fused_rank",
+            "hybrid_fused_score",
+            "hybrid_selected_component",
+            "hybrid_sparse_rank",
+            "hybrid_sparse_score",
+            "hybrid_sparse_contribution",
+            "hybrid_dense_rank",
+            "hybrid_dense_score",
+            "hybrid_dense_contribution",
+            "context_span_identity",
+            "context_selection_configuration_identity",
+            "reranker_configuration_identity",
+            "reranker_model_identity",
+        ):
+            if getattr(self, name) is None:
+                payload.pop(name, None)
+        if not self.context_child_ids:
+            payload.pop("context_child_ids", None)
+        if not self.context_source_span_ids:
+            payload.pop("context_source_span_ids", None)
+        if not self.context_candidate_provenance:
+            payload.pop("context_candidate_provenance", None)
+        if not self.adaptive_action_provenance:
+            payload.pop("adaptive_action_provenance", None)
+        return payload
+
+
+class RegisteredRetrievalEvidenceOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    output_type: Literal["registered_evidence_ids"]
+    evidence_ids: tuple[NonEmpty, ...]
+    acquisitions: tuple[RegisteredRetrievalEvidence, ...]
+
+
 type ActionOutput = Annotated[
     (
         CandidateSourcesOutput
@@ -140,6 +440,11 @@ type ActionOutput = Annotated[
         | ReturnedPassagesOutput
         | NumericalResultOutput
         | ClaimGenerationOutput
+        | CanonicalIngestionOutput
+        | PreparedRetrievalResourcesOutput
+        | CorpusRetrievalCandidatesOutput
+        | AdaptiveRetrievalOutput
+        | RegisteredRetrievalEvidenceOutput
     ),
     Field(discriminator="output_type"),
 ]
@@ -200,6 +505,69 @@ class ResolvedReferenceUse(BaseModel):
     resolved_input_value: str | float | tuple[str, ...]
     source_id: str | None = None
     document_version_id: str | None = None
+    collection_id: str | None = None
+    retrieval_configuration_id: str | None = None
+    index_identity: str | None = None
+    metadata_snapshot_id: str | None = None
+    retrieval_level: Literal["passage", "document"] | None = None
+    candidate_kind: Literal["passage", "document_winning_passage"] | None = None
+    hybrid_retrieval_configuration_identity: str | None = None
+    fusion_configuration_identity: str | None = None
+    sparse_index_identity: str | None = None
+    dense_index_identity: str | None = None
+    hybrid_fused_candidate_identity: str | None = None
+    hybrid_fused_rank: int | None = None
+    hybrid_fused_score: float | None = None
+    hybrid_selected_component: Literal["sparse", "dense", "both"] | None = None
+    hybrid_sparse_rank: int | None = None
+    hybrid_sparse_score: float | None = None
+    hybrid_sparse_contribution: float | None = None
+    hybrid_dense_rank: int | None = None
+    hybrid_dense_score: float | None = None
+    hybrid_dense_contribution: float | None = None
+    selected_context_span: SelectedCanonicalContextSpan | None = None
+    adaptive_action_provenance: tuple[dict[str, object], ...] = ()
+
+    context_selection_configuration_identity: NonEmpty | None = None
+    reranker_configuration_identity: NonEmpty | None = None
+    reranker_model_identity: NonEmpty | None = None
+
+    @model_serializer(mode="wrap")
+    def preserve_operation_v1_representation(self, handler):
+        payload = handler(self)
+        # These three fields were added after operation-v1. Omit only their
+        # absent values so historical references retain their exact shape.
+        for name in (
+            "retrieval_level",
+            "candidate_kind",
+            "collection_id",
+            "retrieval_configuration_id",
+            "index_identity",
+            "metadata_snapshot_id",
+            "hybrid_retrieval_configuration_identity",
+            "fusion_configuration_identity",
+            "sparse_index_identity",
+            "dense_index_identity",
+            "hybrid_fused_candidate_identity",
+            "hybrid_fused_rank",
+            "hybrid_fused_score",
+            "hybrid_selected_component",
+            "hybrid_sparse_rank",
+            "hybrid_sparse_score",
+            "hybrid_sparse_contribution",
+            "hybrid_dense_rank",
+            "hybrid_dense_score",
+            "hybrid_dense_contribution",
+            "selected_context_span",
+            "context_selection_configuration_identity",
+            "reranker_configuration_identity",
+            "reranker_model_identity",
+        ):
+            if getattr(self, name) is None:
+                payload.pop(name, None)
+        if not self.adaptive_action_provenance:
+            payload.pop("adaptive_action_provenance", None)
+        return payload
 
 
 class UnresolvedSelectionRequirement(BaseModel):
@@ -256,6 +624,25 @@ class StepOutputSummary(BaseModel):
     readable_text_available: bool | None = None
     page_count: StrictInt | None = Field(default=None, ge=0)
     registered_evidence_ids: tuple[NonEmpty, ...] = ()
+    requested_profile: str | None = None
+    effective_profile: str | None = None
+    effective_configuration_identity: str | None = None
+    adaptive_terminal_outcome: str | None = None
+    adaptive_sufficiency_decision: str | None = None
+
+    @model_serializer(mode="wrap")
+    def preserve_legacy_summary_shape(self, handler):
+        payload = handler(self)
+        for name in (
+            "requested_profile",
+            "effective_profile",
+            "effective_configuration_identity",
+            "adaptive_terminal_outcome",
+            "adaptive_sufficiency_decision",
+        ):
+            if getattr(self, name) is None:
+                payload.pop(name, None)
+        return payload
 
 
 class PlanExecutionResult(BaseModel):
@@ -285,6 +672,7 @@ class ActionExecutionContext(BaseModel):
     run_id: NonEmpty
     plan_id: NonEmpty
     resolved_references: tuple[ResolvedReferenceUse, ...] = ()
+    remaining_action_budget: StrictInt = Field(default=12, ge=0)
 
 
 class ActionHandler(Protocol):
@@ -326,6 +714,26 @@ def _output_type(output: ActionOutput) -> str:
     return output.output_type
 
 
+def _retrieval_passage_references(result):
+    """Expose exact passages selectable from sparse, dense, or hybrid results."""
+    if isinstance(result, RetrievalResult):
+        if result.request.document_top_k is not None:
+            return tuple(item.best_chunk for item in result.document_hits)
+        return result.hits
+    if not isinstance(result, HybridRetrievalResult):
+        return ()
+    selected = {}
+    for candidate in result.ranked:
+        components = (candidate.sparse, candidate.dense)
+        if candidate.level == "passage":
+            components = (candidate.sparse or candidate.dense,)
+        for component in components:
+            if component is not None and component.winning_passage is not None:
+                hit = component.winning_passage
+                selected.setdefault(hit.chunk.chunk_id, hit)
+    return tuple(selected.values())
+
+
 def _output_count(output: ActionOutput) -> int:
     if isinstance(output, CandidateSourcesOutput):
         return len(output.candidates)
@@ -337,7 +745,15 @@ def _output_count(output: ActionOutput) -> int:
         return len(output.sections)
     if isinstance(output, ReturnedPassagesOutput):
         return len(output.passages)
-    return len(output.claim_ids)
+    if isinstance(output, CorpusRetrievalCandidatesOutput):
+        return len(_retrieval_passage_references(output.result))
+    if isinstance(output, AdaptiveRetrievalOutput):
+        return len(output.selected_context_spans)
+    if isinstance(output, RegisteredRetrievalEvidenceOutput):
+        return len(output.evidence_ids)
+    if isinstance(output, ClaimGenerationOutput):
+        return len(output.claim_ids)
+    return 1
 
 
 def _output_references(output: ActionOutput) -> tuple[str, ...]:
@@ -355,6 +771,33 @@ def _output_references(output: ActionOutput) -> tuple[str, ...]:
                 [item.passage_id for item in output.passages]
                 + list(output.registered_evidence_ids)
             )
+        )
+    if isinstance(output, AdaptiveRetrievalOutput):
+        return tuple(
+            item.canonical_evidence_id for item in output.selected_context_spans
+        )
+    if isinstance(output, CorpusRetrievalCandidatesOutput):
+        return tuple(
+            hit.chunk.chunk_id for hit in _retrieval_passage_references(output.result)
+        ) + tuple(
+            item.canonical_evidence_id
+            for item in output.selected_context_spans
+            if item.canonical_evidence_id is not None
+        )
+    if isinstance(output, RegisteredRetrievalEvidenceOutput):
+        return output.evidence_ids
+    if isinstance(output, CanonicalIngestionOutput):
+        return (output.revision_id,)
+    if isinstance(output, PreparedRetrievalResourcesOutput):
+        return tuple(
+            item
+            for item in (
+                output.lexical_configuration_id,
+                output.lexical_index_identity,
+                output.dense_configuration_id,
+                output.dense_index_identity,
+            )
+            if isinstance(item, str)
         )
     if isinstance(output, ClaimGenerationOutput):
         return output.claim_ids
@@ -382,6 +825,32 @@ def _values_for_reference(output: ActionOutput, reference: OutputReference):
         if reference.output_type == "registered_evidence_ids":
             return [(item, item) for item in output.registered_evidence_ids]
         return [(item.passage_id, item) for item in output.passages]
+    if isinstance(output, CorpusRetrievalCandidatesOutput):
+        return [
+            (item.chunk.chunk_id, item)
+            for item in _retrieval_passage_references(output.result)
+        ] + [
+            (item.canonical_evidence_id, item)
+            for item in output.selected_context_spans
+            if item.canonical_evidence_id is not None
+        ]
+    if isinstance(output, AdaptiveRetrievalOutput):
+        return [
+            (item.canonical_evidence_id, item) for item in output.selected_context_spans
+        ]
+    if isinstance(output, PreparedRetrievalResourcesOutput):
+        return [
+            (identity, identity)
+            for identity in (
+                output.lexical_configuration_id,
+                output.lexical_index_identity,
+                output.dense_configuration_id,
+                output.dense_index_identity,
+            )
+            if identity is not None
+        ]
+    if isinstance(output, RegisteredRetrievalEvidenceOutput):
+        return [(item, item) for item in output.evidence_ids]
     if isinstance(output, NumericalResultOutput):
         return [(None, output)]
     if isinstance(output, ClaimGenerationOutput):
@@ -462,6 +931,38 @@ def _resolve_reference(
         value = selected.passage_id
     else:
         value = str(selected_id)
+    hybrid_candidate = None
+    selected_sparse = selected_dense = None
+    if isinstance(output, CorpusRetrievalCandidatesOutput) and isinstance(
+        output.result, HybridRetrievalResult
+    ):
+        for candidate in output.result.ranked:
+            sparse_passage = (
+                candidate.sparse.winning_passage
+                if candidate.sparse is not None
+                else None
+            )
+            dense_passage = (
+                candidate.dense.winning_passage if candidate.dense is not None else None
+            )
+            if candidate.identity == selected_id or any(
+                passage is not None and passage.chunk.chunk_id == selected_id
+                for passage in (sparse_passage, dense_passage)
+            ):
+                hybrid_candidate = candidate
+                selected_sparse = (
+                    candidate.sparse
+                    if sparse_passage is not None
+                    and sparse_passage.chunk.chunk_id == selected_id
+                    else None
+                )
+                selected_dense = (
+                    candidate.dense
+                    if dense_passage is not None
+                    and dense_passage.chunk.chunk_id == selected_id
+                    else None
+                )
+                break
     use = ResolvedReferenceUse(
         producer_step_id=reference.step_id,
         output_type=reference.output_type,
@@ -476,6 +977,144 @@ def _resolve_reference(
         document_version_id=(
             selected.version_id
             if isinstance(selected, ExtractedDocumentOutput)
+            else None
+        ),
+        collection_id=(
+            output.result.request.collection_id
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            else output.collection_id
+            if isinstance(output, AdaptiveRetrievalOutput)
+            else None
+        ),
+        retrieval_configuration_id=(
+            (
+                output.result.hybrid_retrieval_configuration_identity
+                if isinstance(output.result, HybridRetrievalResult)
+                else output.result.request.configuration_id
+            )
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            else output.effective_configuration_identity
+            if isinstance(output, AdaptiveRetrievalOutput)
+            else None
+        ),
+        index_identity=(
+            output.result.index_identity
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            and isinstance(output.result, RetrievalResult)
+            else output.index_identity
+            if isinstance(output, AdaptiveRetrievalOutput)
+            else None
+        ),
+        metadata_snapshot_id=(
+            selected.chunk.metadata_snapshot_id
+            if hasattr(selected, "chunk")
+            and isinstance(output, CorpusRetrievalCandidatesOutput)
+            else selected.metadata_snapshot_id
+            if isinstance(selected, SelectedCanonicalContextSpan)
+            else None
+        ),
+        retrieval_level=(
+            output.retrieval_level
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            else output.retrieval_level
+            if isinstance(output, AdaptiveRetrievalOutput)
+            else None
+        ),
+        candidate_kind=(
+            "document_winning_passage"
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            and output.retrieval_level == "document"
+            else "passage"
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            else None
+        ),
+        hybrid_retrieval_configuration_identity=(
+            output.result.hybrid_retrieval_configuration_identity
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            and isinstance(output.result, HybridRetrievalResult)
+            else None
+        ),
+        fusion_configuration_identity=(
+            output.result.fusion_configuration_identity
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            and isinstance(output.result, HybridRetrievalResult)
+            else None
+        ),
+        sparse_index_identity=(
+            output.result.sparse_index_identity
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            and isinstance(output.result, HybridRetrievalResult)
+            else None
+        ),
+        dense_index_identity=(
+            output.result.dense_index_identity
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            and isinstance(output.result, HybridRetrievalResult)
+            else None
+        ),
+        hybrid_fused_candidate_identity=(
+            hybrid_candidate.identity if hybrid_candidate is not None else None
+        ),
+        hybrid_fused_rank=(
+            hybrid_candidate.rank if hybrid_candidate is not None else None
+        ),
+        hybrid_fused_score=(
+            hybrid_candidate.fused_score if hybrid_candidate is not None else None
+        ),
+        hybrid_selected_component=(
+            "both"
+            if selected_sparse is not None and selected_dense is not None
+            else "sparse"
+            if selected_sparse is not None
+            else "dense"
+            if selected_dense is not None
+            else None
+        ),
+        hybrid_sparse_rank=selected_sparse.rank if selected_sparse else None,
+        hybrid_sparse_score=selected_sparse.original_score if selected_sparse else None,
+        hybrid_sparse_contribution=selected_sparse.contribution
+        if selected_sparse
+        else None,
+        hybrid_dense_rank=selected_dense.rank if selected_dense else None,
+        hybrid_dense_score=selected_dense.original_score if selected_dense else None,
+        hybrid_dense_contribution=selected_dense.contribution
+        if selected_dense
+        else None,
+        selected_context_span=(
+            selected
+            if isinstance(selected, SelectedCanonicalContextSpan)
+            and isinstance(
+                output, (CorpusRetrievalCandidatesOutput, AdaptiveRetrievalOutput)
+            )
+            else None
+        ),
+        adaptive_action_provenance=(
+            output.adaptive_action_trace
+            if isinstance(output, AdaptiveRetrievalOutput)
+            and isinstance(selected, SelectedCanonicalContextSpan)
+            else ()
+        ),
+        context_selection_configuration_identity=(
+            output.context_selection_configuration_identity
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            and output.context_selection_configuration_identity is not None
+            and isinstance(selected, SelectedCanonicalContextSpan)
+            else output.context_selection_configuration_identity
+            if isinstance(output, AdaptiveRetrievalOutput)
+            and isinstance(selected, SelectedCanonicalContextSpan)
+            and selected.source_span_ids
+            else None
+        ),
+        reranker_configuration_identity=(
+            output.reranking.scoring_configuration_identity
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            and output.reranking is not None
+            else None
+        ),
+        reranker_model_identity=(
+            output.reranking.model_identity.model_id
+            if isinstance(output, CorpusRetrievalCandidatesOutput)
+            and output.reranking is not None
             else None
         ),
     )
@@ -509,6 +1148,50 @@ def _resolve_inputs(state: PlanExecutionState, step: ExecutableStep):
 
     values = {}
     for field_name, value in step.inputs:
+        if (
+            isinstance(step.inputs, RetrievalEvidenceInputs)
+            and field_name == "candidate_ids"
+        ):
+            raw = value if isinstance(value, tuple) else (value,)
+            resolved_ids = []
+            for reference in raw:
+                if reference.selection != "selected_context":
+                    resolved_ids.append(resolve(reference, field_name))
+                    continue
+                dependency = state["step_outputs"].get(reference.step_id)
+                if not isinstance(
+                    dependency,
+                    (CorpusRetrievalCandidatesOutput, AdaptiveRetrievalOutput),
+                ):
+                    raise InputResolutionError(
+                        "selected_context dependency has no authenticated context output"
+                    )
+                if state["step_results"][reference.step_id].status != "completed":
+                    raise InputResolutionError(
+                        f"dependency {reference.step_id} did not complete successfully"
+                    )
+                if not dependency.selected_context_spans:
+                    raise InputResolutionError(
+                        f"dependency {reference.step_id} returned no selected context"
+                    )
+                for span in dependency.selected_context_spans:
+                    concrete = reference.model_copy(
+                        update={
+                            "selection": "explicit_id",
+                            "selected_id": span.canonical_evidence_id,
+                        }
+                    )
+                    selected_id, use = _resolve_reference(
+                        concrete,
+                        target_field=field_name,
+                        consumer_step_id=step.step_id,
+                        step_results=state["step_results"],
+                        step_outputs=state["step_outputs"],
+                    )
+                    resolved_ids.append(selected_id)
+                    uses.append(use)
+            values[field_name] = tuple(resolved_ids)
+            continue
         if isinstance(step.inputs, ClaimInputs) and field_name == "evidence_ids":
             raw = value if isinstance(value, tuple) else (value,)
             flattened = []
@@ -523,6 +1206,11 @@ def _resolve_inputs(state: PlanExecutionState, step: ExecutableStep):
         else:
             values[field_name] = resolve(value, field_name)
     model_type = type(step.inputs)
+    if model_type is RetrievalEvidenceInputs:
+        # The plan contract requires OutputReference values. Resolution replaces
+        # them with IDs internally; retain the resolved model without treating
+        # those trusted executor-produced values as literal plan input.
+        return ResolvedRetrievalEvidenceInputs.model_validate(values), uses
     return model_type.model_validate(values), uses
 
 
@@ -568,6 +1256,44 @@ def _step_result(
     resources: StepResourceMeasurements | None = None,
     run_id: str,
 ) -> StepExecutionResult:
+    observed_resources = resources or StepResourceMeasurements()
+    if output is not None:
+        if isinstance(
+            output, (AdaptiveRetrievalOutput, CorpusRetrievalCandidatesOutput)
+        ):
+            nested = output.resources
+            observed_resources = observed_resources.model_copy(
+                update={
+                    "retrieval_streams": nested.retrieval_streams,
+                    "backend_retrieval_operations": nested.backend_retrieval_operations,
+                    "query_embedding_operations": nested.query_embedding_operations,
+                    "requested_candidate_occurrences": nested.requested_candidate_occurrences,
+                    "returned_candidate_occurrences": nested.returned_candidate_occurrences,
+                    "unique_canonical_candidates": nested.unique_canonical_candidates,
+                    "observed_reranking_pairs": nested.observed_reranking_pairs,
+                    "reranker_invocations": nested.reranker_invocations,
+                }
+            )
+            if nested.serialized_context_characters is not None:
+                observed_resources = observed_resources.model_copy(
+                    update={
+                        "serialized_context_characters": nested.serialized_context_characters
+                    }
+                )
+        elif isinstance(output, PreparedRetrievalResourcesOutput):
+            materialization = output.embedding_observations
+            if materialization is not None:
+                observed_resources = observed_resources.model_copy(
+                    update={
+                        "document_embedding_provider_invocations": materialization.inference_calls,
+                        "reused_cached_embeddings": materialization.reused_vectors,
+                    }
+                )
+        elif isinstance(output, RegisteredRetrievalEvidenceOutput):
+            observed_resources = observed_resources.model_copy(
+                update={"evidence_records_registered": len(output.acquisitions)}
+            )
+
     return StepExecutionResult(
         step_id=step.step_id,
         action=step.action,
@@ -577,7 +1303,7 @@ def _step_result(
         output_count=_output_count(output) if output is not None else None,
         limitations=limitations,
         failure_category=failure_category,
-        resources=resources or StepResourceMeasurements(),
+        resources=observed_resources,
         run_id=run_id,
     )
 
@@ -607,6 +1333,7 @@ def initial_plan_execution_state(
         "current_step_id": None,
         "resolved_inputs": None,
         "resolved_references": [],
+        "reference_history": [],
         "dispatch_order": [],
         "attempted_action_count": 0,
         "budget_stopped_step_ids": [],
@@ -697,6 +1424,22 @@ def _summarise_output(step_id: str, output: ActionOutput) -> StepOutputSummary:
         kwargs["page_count"] = output.page_count
     elif isinstance(output, ReturnedPassagesOutput):
         kwargs["registered_evidence_ids"] = output.registered_evidence_ids
+    elif isinstance(output, RegisteredRetrievalEvidenceOutput):
+        kwargs["registered_evidence_ids"] = output.evidence_ids
+    elif isinstance(output, CorpusRetrievalCandidatesOutput):
+        kwargs["requested_profile"] = output.requested_profile
+        kwargs["effective_profile"] = output.effective_profile
+        kwargs["effective_configuration_identity"] = (
+            output.effective_configuration_identity
+        )
+    elif isinstance(output, AdaptiveRetrievalOutput):
+        kwargs["requested_profile"] = "adaptive"
+        kwargs["effective_profile"] = "adaptive"
+        kwargs["effective_configuration_identity"] = (
+            output.effective_configuration_identity
+        )
+        kwargs["adaptive_terminal_outcome"] = output.terminal_outcome
+        kwargs["adaptive_sufficiency_decision"] = output.sufficiency_decision
     return StepOutputSummary(
         step_id=step_id,
         output_type=output.output_type,
@@ -977,6 +1720,10 @@ def build_research_plan_graph(
             run_id=state["run_id"],
             plan_id=state["plan"].plan_id,
             resolved_references=tuple(state["resolved_references"]),
+            remaining_action_budget=max(
+                0,
+                state["budget"].max_attempted_actions - state["attempted_action_count"],
+            ),
         )
         started = perf_counter()
         try:

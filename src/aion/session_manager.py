@@ -266,6 +266,19 @@ class ResearchSessionManager:
                 session.plan_execution.history if session.plan_execution else ()
             )
         )
+        # Progressive Phase 2 plans are persisted in the established progress
+        # projection rather than ``session.plan_execution``. Count their
+        # explicit executor recovery events here, without treating recovered
+        # backend work as a newly incurred resource observation.
+        phase2_executions = session.progress.get("phase2_executions", ())
+        if isinstance(phase2_executions, (list, tuple)):
+            reused_results += sum(
+                isinstance(event, dict)
+                and event.get("event") == "completed_result_reused"
+                for execution in phase2_executions
+                if isinstance(execution, dict)
+                for event in execution.get("execution_history", ())
+            )
         initial_execution = (
             session.investigation_result.initial_execution
             if session.investigation_result is not None

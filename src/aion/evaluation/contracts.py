@@ -489,13 +489,10 @@ def benchmark_from_frozen_research(source: FrozenBenchmark) -> BenchmarkDefiniti
         content_version=source.version,
         content_version_status="recorded",
         name=source.benchmark_id,
-        description="Normalized view of the frozen AION-006 72A benchmark; source JSON remains unchanged.",
+        description="Normalized view of an externally supplied frozen research benchmark; source records remain external.",
         provenance=BenchmarkProvenance(
-            source_files=("docs/experiments/results/aion-72a-benchmark-v1.json",),
-            historical_experiments=(
-                "AION-006 Experiment 72A",
-                "AION-006 Experiments 72B-72D",
-            ),
+            source_files=("external/frozen-research-benchmark.json",),
+            historical_experiments=(),
             notes=("Evaluator-only criteria remain separate from runtime input.",),
         ),
         cases=tuple(cases),
@@ -710,8 +707,8 @@ def benchmark_from_agent_cases(
                     source_benchmark_id="aion-agent-evaluation",
                     source_case_id=case_id,
                     historical_experiments=(
-                        "AION-003 Experiment 23",
-                        "AION-005 Experiments 39 and 41",
+                        "Historical AION agent evaluation",
+                        "Historical AION agent evaluation",
                     ),
                     designation=CaseDesignation.HISTORICAL,
                     notes=(
@@ -729,17 +726,14 @@ def benchmark_from_agent_cases(
         benchmark_id="aion-agent-evaluation",
         content_version=None,
         content_version_status="historically_unversioned",
-        name="AION historical agent evaluation E01-E08",
-        description="Normalized adapter view of the frozen eight-case AION agent evaluation.",
+        name="AION agent evaluation benchmark",
+        description="Normalized adapter view of a supplied AION agent evaluation.",
         provenance=BenchmarkProvenance(
             source_files=(
                 "examples/23_agent_evaluation.py",
                 "examples/39_graph_reasoning_context_evaluation.py",
             ),
-            historical_experiments=(
-                "AION-003 Experiment 23",
-                "AION-005 Experiments 39 and 41",
-            ),
+            historical_experiments=(),
         ),
         cases=tuple(adapted),
     )

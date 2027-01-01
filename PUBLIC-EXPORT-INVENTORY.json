@@ -1,640 +1,1755 @@
 {
-  "manifest_version": 1,
-  "source_commit": "654643ae39c063f1b7f8bdad24e8798118a1dcdc",
-  "release_tooling_identity": {
-    "description": "content hashes of the private export manifest, exporter, and public templates",
-    "files_sha256": {
-      "scripts/export_public_release.py": "22e55fc74d4e0ca417af8c91811d7e4a703bffe349d33259572cbaa63c5af8fa",
-      "scripts/public-export-manifest.json": "0e4c7a4fd31c9c4a0d72d75894ddab85f5290b5181fd65b83ebabbecb4a57079",
-      "scripts/public_templates/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
-      "scripts/public_templates/README.md": "2e16871a9522b90da64c7493a437ad20ec4f3131830c31ce627f663b4014e4b1",
-      "scripts/public_templates/ci.yml": "0f745dbad32f8e1fb9c8c5473d2c249ef6beffde7c3ad140abd915d9553f9436",
-      "scripts/public_templates/docs/architecture.md": "1a7851dda3d240b39d40869b6858514483959e7284531aed5d369c5341f07b2a",
-      "scripts/public_templates/docs/development.md": "b115dc74bbc36cc15a79dc14398c4789b111d5227b37e5d2b9b2693919314c1c",
-      "scripts/public_templates/docs/examples.md": "b6e419b38c610bc28ce36a633406f40226fca1f70e58bcf7f4edfc3044a75135",
-      "scripts/public_templates/docs/quickstart.md": "66e2d803e5f5e1eb7954007329a4220da4c13a929e382845b0945d3151eec0b4",
-      "scripts/public_templates/docs/release-notes-v0.1.0.md": "065229ea897bb01f124f0c28c2bf79a2626f47ba47dfdba7177a8bb0afa67875",
-      "scripts/public_templates/docs/research-results.md": "03aabc4832febfd9237d874792dbf885e1aea447247fa525c47bb90ee0ed5579",
-      "scripts/public_templates/docs/third-party-licenses.md": "5bcf6e40c46dc37f4d89632ce0ae6f55c24263af0b3633edd5cfa809b5b58b11"
+  "schema_version": 2,
+  "release_version": "0.2.0",
+  "license": "Apache-2.0",
+  "file_count_excluding_inventory": 349,
+  "public_content_sha256": "fa87cdadf95c2468549f624cb5b61960ca9e29102e54ddfdd97f9804e2c90242",
+  "inventory_self_hash_excluded": true,
+  "files": [
+    {
+      "path": ".env.example",
+      "bytes": 708,
+      "sha256": "3491acb08c5f052d35870e7401ed4d46821e6fc5836df13b41db5d19cab97d34"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 1356,
+      "sha256": "4d2a627d2d7495391fd2cca1428ff0cd6d93956421f2b423aaf7381616258448"
+    },
+    {
+      "path": ".github/workflows/pages.yml",
+      "bytes": 1153,
+      "sha256": "28e0e05a9a7c033a14191b7ac7b13bb62da883fc2e4c9988e9257e903d44056e"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 665,
+      "sha256": "c38e97e8733eafa92b3ab602b0878375e539793746e0e7a28986329e2cb2b72f"
+    },
+    {
+      "path": ".python-version",
+      "bytes": 5,
+      "sha256": "7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6744,
+      "sha256": "4ffecb055016ae5849b3b08601ee6599bad968aeae91e2f05fce099fa23b9046"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 1917,
+      "sha256": "b861f8e6155a87835724710d629c133a825f03f46df417c58a2aa050ad2a5634"
+    },
+    {
+      "path": "docs/architecture.md",
+      "bytes": 271,
+      "sha256": "f0360cf470d96bdca82d0223dd6348bc8e65b28fda7814545a18095976cd615e"
+    },
+    {
+      "path": "docs/architecture/ADR-001-model-abstraction.md",
+      "bytes": 1483,
+      "sha256": "687840680790c04e4a917ea3af23ec5e0da1e3eeb6d33ad23a8812e97f7be90e"
+    },
+    {
+      "path": "docs/architecture/ADR-002-langchain-foundations.md",
+      "bytes": 1326,
+      "sha256": "75fe0f20457f944a642f689d795f02f80f481081bba7f14ecce22ae3dc550ff4"
+    },
+    {
+      "path": "docs/architecture/ADR-003-tool-calling-and-agent-execution.md",
+      "bytes": 4824,
+      "sha256": "f2883c6ca6483048b96cd83a555dd9298bdf68b75f6719b01f96310918ff1deb"
+    },
+    {
+      "path": "docs/architecture/ADR-004-langgraph-foundations.md",
+      "bytes": 4021,
+      "sha256": "28bc21c8b1c499d343e589f4a68223ef9f9f3066a09a59ff6d424cae9afa6c35"
+    },
+    {
+      "path": "docs/architecture/ADR-005-langgraph-primary-orchestration.md",
+      "bytes": 2552,
+      "sha256": "eb196342dbb0303bf34b32869ff9b092749287711beea7d8e43642e9c7f71abe"
+    },
+    {
+      "path": "docs/architecture/ADR-006-research-execution-strategy.md",
+      "bytes": 3487,
+      "sha256": "d2faabfd84f94f579bc0b431863089a3acea61680ee22ab91a0f77bb54ba8c8b"
+    },
+    {
+      "path": "docs/architecture/ADR-007-persistent-research-sessions.md",
+      "bytes": 8082,
+      "sha256": "d882f3e775166449611f96f7832af737b950f6b492181d643ae5a5d5da37a92e"
+    },
+    {
+      "path": "docs/architecture/ADR-008-observability-and-evaluation.md",
+      "bytes": 4970,
+      "sha256": "15b678e149a55d21fdd9ed931eaf63225f48f3d20ed9034033f6523a0e6a6065"
+    },
+    {
+      "path": "docs/architecture/persistent-research-sessions.md",
+      "bytes": 12086,
+      "sha256": "f9cf6b2b695f3068df6fdb8039df5fa9df889298170e7f4dad299a36959f462d"
+    },
+    {
+      "path": "docs/architecture/phase2-system-architecture.md",
+      "bytes": 13043,
+      "sha256": "2f0b923b839ac710e66af2a0a2de655e1f5879f20c2528b27ef9b916da2b93b0"
+    },
+    {
+      "path": "docs/architecture/research-capabilities.md",
+      "bytes": 4407,
+      "sha256": "548659c76713d1206d23327f37c192e954f8252df02fbc28c81b94dbb9d0f1ea"
+    },
+    {
+      "path": "docs/dependency-security-v0.2.0.md",
+      "bytes": 5132,
+      "sha256": "c6ee9058ab5fe57ce8040a8b2cd0a600416295523cf420f7c0f2935a83e8af68"
+    },
+    {
+      "path": "docs/development.md",
+      "bytes": 274,
+      "sha256": "f72b0ac8f84edd7a12e60805013977bae4541ad6c1d6bae489b301187b8a101d"
+    },
+    {
+      "path": "docs/development/langgraph-studio.md",
+      "bytes": 675,
+      "sha256": "84906d3a4cbbf518171718a7ed7373dc1bb1d5c8fbc1165804ee35b38cf6e68d"
+    },
+    {
+      "path": "docs/examples.md",
+      "bytes": 366,
+      "sha256": "524d5120197c6e3d1d1701957915ce2e84eb56ca62295d3aedfd8cee058af738"
+    },
+    {
+      "path": "docs/history/v0.1.0/architecture.md",
+      "bytes": 3083,
+      "sha256": "1a7851dda3d240b39d40869b6858514483959e7284531aed5d369c5341f07b2a"
+    },
+    {
+      "path": "docs/history/v0.1.0/architecture/ADR-007-persistent-research-sessions.md",
+      "bytes": 8082,
+      "sha256": "d882f3e775166449611f96f7832af737b950f6b492181d643ae5a5d5da37a92e"
+    },
+    {
+      "path": "docs/history/v0.1.0/architecture/persistent-research-sessions.md",
+      "bytes": 12086,
+      "sha256": "f9cf6b2b695f3068df6fdb8039df5fa9df889298170e7f4dad299a36959f462d"
+    },
+    {
+      "path": "docs/history/v0.1.0/development.md",
+      "bytes": 4838,
+      "sha256": "b115dc74bbc36cc15a79dc14398c4789b111d5227b37e5d2b9b2693919314c1c"
+    },
+    {
+      "path": "docs/history/v0.1.0/development/langgraph-studio.md",
+      "bytes": 675,
+      "sha256": "84906d3a4cbbf518171718a7ed7373dc1bb1d5c8fbc1165804ee35b38cf6e68d"
+    },
+    {
+      "path": "docs/history/v0.1.0/examples.md",
+      "bytes": 2682,
+      "sha256": "b6e419b38c610bc28ce36a633406f40226fca1f70e58bcf7f4edfc3044a75135"
+    },
+    {
+      "path": "docs/history/v0.1.0/quickstart.md",
+      "bytes": 2231,
+      "sha256": "66e2d803e5f5e1eb7954007329a4220da4c13a929e382845b0945d3151eec0b4"
+    },
+    {
+      "path": "docs/history/v0.1.0/research-results.md",
+      "bytes": 2200,
+      "sha256": "03aabc4832febfd9237d874792dbf885e1aea447247fa525c47bb90ee0ed5579"
+    },
+    {
+      "path": "docs/history/v0.1.0/third-party-licenses.md",
+      "bytes": 19542,
+      "sha256": "5bcf6e40c46dc37f4d89632ce0ae6f55c24263af0b3633edd5cfa809b5b58b11"
+    },
+    {
+      "path": "docs/phase2-getting-started.md",
+      "bytes": 7307,
+      "sha256": "c5880222ca0b75437c0bd272a19ea8853f5455df6f323a683682e91e16458e8a"
+    },
+    {
+      "path": "docs/phase2-scientific-findings.md",
+      "bytes": 4219,
+      "sha256": "b99774783473d1808eb695d241e1f8e1994c09b6bc050023691bd5599e7df089"
+    },
+    {
+      "path": "docs/quickstart.md",
+      "bytes": 263,
+      "sha256": "54911eb1df9175472cf10334aef9d9b0f50a7470f5d9db44561159f81da1f794"
+    },
+    {
+      "path": "docs/release-notes-v0.1.0.md",
+      "bytes": 2117,
+      "sha256": "065229ea897bb01f124f0c28c2bf79a2626f47ba47dfdba7177a8bb0afa67875"
+    },
+    {
+      "path": "docs/release-notes-v0.2.0.md",
+      "bytes": 3113,
+      "sha256": "bd2eae62300e0487dbce138d0ed9f5e8f92e231d40e1e65df8651c4bc668c61e"
+    },
+    {
+      "path": "docs/research-results.md",
+      "bytes": 285,
+      "sha256": "a90c9b722f555f588a733f4948080d9f95f93aa5fec236a8f776b569cf4ccf8d"
+    },
+    {
+      "path": "docs/security/transformers-advisory-resolution-v0.2.0.json",
+      "bytes": 5127,
+      "sha256": "0faa1c0fdc0a52427b04e56a747550b895b579f656e68d1bcd2198ce60b213dc"
+    },
+    {
+      "path": "docs/third-party-licenses.md",
+      "bytes": 14457,
+      "sha256": "f6cc900b8488fd2d5b92bca75af587a9ab26199a35cac8987a5c1767b860857e"
+    },
+    {
+      "path": "examples/100_persistent_research_graph.py",
+      "bytes": 24984,
+      "sha256": "fec504494f47f16361ef51798f90211f5e03d6cf81b19e51c2128c3d5d90db08"
+    },
+    {
+      "path": "examples/101_resumable_research_investigation.py",
+      "bytes": 25661,
+      "sha256": "d58ab8c6ae5e5bad1e01bb4feec42890fc2898452b876c60203b2d6119d96f19"
+    },
+    {
+      "path": "examples/102_human_in_the_loop_research.py",
+      "bytes": 24117,
+      "sha256": "d0349507a1bacb9a7162025d92af239c920865b43162281844a4d30fc11edb0f"
+    },
+    {
+      "path": "examples/103_research_operation_recovery.py",
+      "bytes": 12181,
+      "sha256": "cba730a502f9a7e31ced7b8eceb6d02b04ef11a80e8a018aea9fe80fcf3bbce3"
+    },
+    {
+      "path": "examples/104_research_session_interface.py",
+      "bytes": 10071,
+      "sha256": "fd05b8d1ff1048ae18c9672e118b628edbf57c0c424b24d0cfbcdc7cb382f644"
+    },
+    {
+      "path": "examples/105_persistent_research_studio.py",
+      "bytes": 10421,
+      "sha256": "19c268e2c5b3f267fef738c412e4dcf0048c336d115e3a9d4b0e9d2f96c548d7"
+    },
+    {
+      "path": "examples/106_persistent_research_studio_intervention.py",
+      "bytes": 18344,
+      "sha256": "48c1a56a75e7f19f909a0c2841488937ae1d9d0a3d30df1931da552a1e7287c5"
+    },
+    {
+      "path": "examples/107_integrated_operation_recovery_evaluation.py",
+      "bytes": 21800,
+      "sha256": "6335d278b1d13258d5b1755072aa51c3bfde90c9e0e49a2afd7e773bcc56df1e"
+    },
+    {
+      "path": "examples/108_research_session_isolation_evaluation.py",
+      "bytes": 25152,
+      "sha256": "7a3dde5a17a1487b3cfaf652f0940eeee76e1895e449aa331853b54832af8767"
+    },
+    {
+      "path": "examples/109_persistent_architecture_evaluation.py",
+      "bytes": 11608,
+      "sha256": "208e996fb8b2585e90808564793f286f71121fe4e8244413433491155121399d"
+    },
+    {
+      "path": "examples/111_production_execution_traces.py",
+      "bytes": 8508,
+      "sha256": "c91213e31b3eb89950186747b017df84155f4ef2e038d31cf9c3c38d65c76eaf"
+    },
+    {
+      "path": "examples/112_trace_continuation_and_recovery.py",
+      "bytes": 16245,
+      "sha256": "1bf1cdc33b9aa67b9b802aa4205e2c6a97e728e37d30fd1cab8134d1095f6a22"
+    },
+    {
+      "path": "examples/113_unified_resource_summaries.py",
+      "bytes": 10184,
+      "sha256": "4616e52586211853f604e919fe725125dea3bc1313135e5042dff98b4bf62fdb"
+    },
+    {
+      "path": "examples/114_latency_and_execution_breakdown.py",
+      "bytes": 5401,
+      "sha256": "7a23790c3452326114adcb4c4f46836ba45b8946dfefaecbc809a18dd36495b4"
+    },
+    {
+      "path": "examples/115_integrated_metric_consistency.py",
+      "bytes": 25091,
+      "sha256": "ef8dd3043a6a25ef441bcc7312927d06403d20391901b3e1da2624a3901645bd"
+    },
+    {
+      "path": "examples/116_langsmith_tracing_fundamentals.py",
+      "bytes": 4963,
+      "sha256": "4f74ae61cec9f5a6acc19b013037b356778f993ff56b04fcf1b0ca2ebcc6cbf2"
+    },
+    {
+      "path": "examples/117_framework_execution_tracing.py",
+      "bytes": 19002,
+      "sha256": "18f4ded275e13350b71673fda5342027bd9167dae5055a3656e681a7b517b390"
+    },
+    {
+      "path": "examples/118_research_metadata_tracing.py",
+      "bytes": 8694,
+      "sha256": "726f0d6deac29f98fa3ff54d8144e9904d30e44e176b62767ba1353be007368f"
+    },
+    {
+      "path": "examples/119_optional_observability.py",
+      "bytes": 13071,
+      "sha256": "4ca65675077e4dd983f06a5e4f582bee65882dce9a54dfbd5e9fb9e2b4300b87"
+    },
+    {
+      "path": "examples/122_reproducible_evaluation_runner.py",
+      "bytes": 3144,
+      "sha256": "ddd5d24bdd57ee6db886c9fb4191b0ba4debc533d6f469dcaa48010475bdc9d0"
+    },
+    {
+      "path": "examples/129_canonical_document_ingestion.py",
+      "bytes": 5124,
+      "sha256": "2e744682fba9d31fbfab93d6dbf20c43512f1cc02ff1868cfb1ecf6c771b0b9c"
+    },
+    {
+      "path": "examples/130_configured_lexical_indexes.py",
+      "bytes": 5525,
+      "sha256": "23cdacfc79a105a1c597714d9cae5da413b5185f1a45d667423581e89dc0cfad"
+    },
+    {
+      "path": "examples/230_aion_017b_native_retrieval.py",
+      "bytes": 7631,
+      "sha256": "d0b0cc3c2eee3f65ba58dc787e6b0dc5421ee340486e17fb47cfba109775be00"
+    },
+    {
+      "path": "examples/232_aion_017d_rerank_context_synthesis.py",
+      "bytes": 9917,
+      "sha256": "bce30ebe04dc4bf8bdcab6263aa84bee9bb6a2e1c3e2018eefa414ee7bdf148c"
+    },
+    {
+      "path": "examples/233_aion_017e_adaptive_research.py",
+      "bytes": 7050,
+      "sha256": "bba104bd04b858afe8f97b371fd91b4eb56cc61c67701626af43b969481e8204"
+    },
+    {
+      "path": "examples/235_aion_017g2_capability_composition.py",
+      "bytes": 9873,
+      "sha256": "6f88d72c26ed6a1c45fd25f85808c46bd4fe82baf0b67e76baa9f2f3bd0a9a28"
+    },
+    {
+      "path": "examples/236_aion_017g3_ordinary_agentic_research.py",
+      "bytes": 8884,
+      "sha256": "b27ca3328e5648163882a2523f55634502be34d64a4b54a2f45886fdb4a31e7b"
+    },
+    {
+      "path": "examples/64_synthesis_foundations.py",
+      "bytes": 7109,
+      "sha256": "71349dd03f64d353681bff7e35fbb2c883d17fb75815bf97cc14cd4b5f77eb10"
+    },
+    {
+      "path": "examples/78_checkpointing_fundamentals.py",
+      "bytes": 3198,
+      "sha256": "bc1b88dd8bab99809640a39d734ed7e4e069f3e716a5af4922a290f31094a1e2"
+    },
+    {
+      "path": "examples/79_thread_isolation.py",
+      "bytes": 5100,
+      "sha256": "9f36abfa080034a45c878caff27fb73e98cc16036d40f64e32d2b903da12b16c"
+    },
+    {
+      "path": "examples/80_checkpoint_inspection.py",
+      "bytes": 7782,
+      "sha256": "3b7d3792d5371c0c5046a7388cd1451f73b75dd88b5c8589b79911c734e97ba7"
+    },
+    {
+      "path": "examples/81_persistent_reducer_behaviour.py",
+      "bytes": 10441,
+      "sha256": "283716fa34fbfbc0a43f73ddc9491f1634dd24e11467f1cc2574326fad25809f"
+    },
+    {
+      "path": "examples/82_sqlite_checkpointing.py",
+      "bytes": 8560,
+      "sha256": "332ad87aaacea3eee79457060eb03dc5ea6b81f7aa462542589a16028ff03a1d"
+    },
+    {
+      "path": "examples/83_process_restart_persistence.py",
+      "bytes": 15125,
+      "sha256": "3cf64067e9f89dae53eb6f63bf6d848ec117633956135d2b72c9b2cb82ebd260"
+    },
+    {
+      "path": "examples/84_durable_thread_isolation.py",
+      "bytes": 16933,
+      "sha256": "fc65cd63a86d2200d151649adac27514dc337c338c3b98ee09bf9c9d20f3aac5"
+    },
+    {
+      "path": "examples/85_structured_state_serialization.py",
+      "bytes": 25160,
+      "sha256": "52e72162812175d373ed4a29f8a618ae3a65dd952d98e1a80128b9719a68e632"
+    },
+    {
+      "path": "examples/86_dynamic_interrupts.py",
+      "bytes": 13272,
+      "sha256": "c223115253db20c04f54b2dff4005467ca50c4b38ed12bdd999654206c9b0218"
+    },
+    {
+      "path": "examples/87_structured_resume_input.py",
+      "bytes": 21397,
+      "sha256": "dd5de5696a58d3586910ccf53a6adb0d30886dad06adbf996f7c3b1ce92e2bcf"
+    },
+    {
+      "path": "examples/88_sequential_interrupts.py",
+      "bytes": 28409,
+      "sha256": "1a6b2846ca29c5cc2d1675e35f075412c921571f84d4b6e6fad984a86e23cef0"
+    },
+    {
+      "path": "examples/89_durable_interrupt_restoration.py",
+      "bytes": 27047,
+      "sha256": "1bb52a3d938b79a4951f1599897476717caf2943b80e1069c55d5cb79ac45541"
+    },
+    {
+      "path": "examples/90_research_plan_approval.py",
+      "bytes": 35373,
+      "sha256": "6f8b5e7b144eb362453fd2d047cee1e829858cfe9661c31144ecaf36bec7a671"
+    },
+    {
+      "path": "examples/91_missing_information_clarification.py",
+      "bytes": 40162,
+      "sha256": "47372bcdd5c4258be1f2b686135de72f850e22f482300090d8fb05f9b4e060a1"
+    },
+    {
+      "path": "examples/92_resource_aware_approval.py",
+      "bytes": 43143,
+      "sha256": "11f6b7efa18e585a6d928bcf5f41b54475b855d1dcb9c8192cae55a2bf216682"
+    },
+    {
+      "path": "examples/93_conditional_human_intervention.py",
+      "bytes": 53830,
+      "sha256": "3ddf369eb56e56d3bfce75ae865693c7e42d6ad60ef24e0e41a96514908d082d"
+    },
+    {
+      "path": "examples/94_controlled_node_failure.py",
+      "bytes": 22210,
+      "sha256": "ee689fa32f14bd2a492ff98ce0b77151cbc6c49899444dbeaa289d192617472b"
+    },
+    {
+      "path": "examples/95_persisted_execution_recovery.py",
+      "bytes": 13188,
+      "sha256": "1b480b41bc48c487288bea617d3c7f78a41f13ddb92451eb23f180eafb04889f"
+    },
+    {
+      "path": "examples/96_completed_action_tracking.py",
+      "bytes": 26637,
+      "sha256": "228bbf2c58db7cf7dd13eee4b34901b5fa04a770bb92152d8f9e62ab10a528c8"
+    },
+    {
+      "path": "examples/97_duplicate_operation_prevention.py",
+      "bytes": 26049,
+      "sha256": "e03908431caf9124554115706101f8fb400684d471ecc16a64ecde2c86b6a2a5"
+    },
+    {
+      "path": "examples/98_uncertain_external_execution.py",
+      "bytes": 56443,
+      "sha256": "0fedaa8c2562e1f7f0877c39ee124fca9a612ad72511f06e63eecc420f5672ea"
+    },
+    {
+      "path": "examples/99_persistent_research_state.py",
+      "bytes": 17761,
+      "sha256": "394d331f3d88e1fd5f2b5edde0c619e2b3fd30ef4b1b7d1e1c8db61c24f31de6"
+    },
+    {
+      "path": "examples/experiment_33/scenario_a.json",
+      "bytes": 234,
+      "sha256": "17b2ff10d36e65694e114742fc8a0f97e0e68337c12cc66d2cce8083873fc0c1"
+    },
+    {
+      "path": "examples/experiment_33/scenario_b.json",
+      "bytes": 234,
+      "sha256": "d4bfa08575af04b1a9def3efa4e7e0fd2a0cf7435d382eda1da79859477eb7d3"
+    },
+    {
+      "path": "examples/experiment_33/scenario_c.json",
+      "bytes": 234,
+      "sha256": "017b7dc301987d9852ab7f64990c6c2c15680a2021b76f0ddfa042dc520776b0"
+    },
+    {
+      "path": "examples/structured_state_fixtures.py",
+      "bytes": 1970,
+      "sha256": "6476873f9a0572e0c7762e42cbd3c75ea7afb0a510857caae7113d5f73b0279f"
+    },
+    {
+      "path": "examples/studio/r01_persistent_direct.json",
+      "bytes": 200,
+      "sha256": "3fc2f7199d147b20877f3936b54165610428729d9edbe7a713e39d9645c603b2"
+    },
+    {
+      "path": "examples/studio/r02_persistent_numerical.json",
+      "bytes": 337,
+      "sha256": "d2ee23503fd77418738600caf9bc64250284a00686351ce441c06a1c2529269c"
+    },
+    {
+      "path": "examples/studio/r03_persistent_synthetic_evidence.json",
+      "bytes": 280,
+      "sha256": "71c136e597c09c74b59918a0aaa22d1eea3be1afd07a7b856dfe4e00c62a60c7"
+    },
+    {
+      "path": "examples/studio/r04_persistent_clarification.json",
+      "bytes": 629,
+      "sha256": "0407cdf2f345c97b91158f673f91423893497ba4a1bd9519fea1eb2167831979"
+    },
+    {
+      "path": "examples/studio/r04a_clarification_response_template.json",
+      "bytes": 148,
+      "sha256": "a1ddd4f5f5439ccc327c7c7ea8c1e51742545b4ed77a64bd48c0ca2232f7c20c"
+    },
+    {
+      "path": "examples/studio/r05_persistent_proposal_approval.json",
+      "bytes": 567,
+      "sha256": "4a96d04176157222050542884bff57e9e4beedcdf0a6ce6a26153fd1b5b1113a"
+    },
+    {
+      "path": "examples/studio/r06_persistent_resource_approval.json",
+      "bytes": 746,
+      "sha256": "64398bc7a4e655d44bca6c05117b3830cbfae28e7f4266f1eeb38c1a6a723949"
+    },
+    {
+      "path": "examples/studio/r06a_persistent_hard_limit.json",
+      "bytes": 675,
+      "sha256": "ccc1181910d65d8938597035ee95274cab6f9c1feb464dd8324f99e724f8f48f"
+    },
+    {
+      "path": "examples/studio/r07_persistent_continuation.json",
+      "bytes": 280,
+      "sha256": "71c136e597c09c74b59918a0aaa22d1eea3be1afd07a7b856dfe4e00c62a60c7"
+    },
+    {
+      "path": "examples/studio/r08_persistent_resource_after_unit.json",
+      "bytes": 810,
+      "sha256": "4510bc1149eb09d79c5a719c06516d15a0b11d2f333171f7a1c5e3175221d6d4"
+    },
+    {
+      "path": "examples/studio/research_dependencies.py",
+      "bytes": 3596,
+      "sha256": "8a0c280fd72fd3195f19c47ed18d6dded2b2074286191eb67678434a175982e2"
+    },
+    {
+      "path": "examples/studio/s01_direct_answer.json",
+      "bytes": 78,
+      "sha256": "3f573d3ff9cc109ca8c0e289febb13ff30870350ccd1970f75082ff7c9671f04"
+    },
+    {
+      "path": "examples/studio/s02_single_tool.json",
+      "bytes": 61,
+      "sha256": "0f0b132bd3c5c5f8e16d5d58683b3d1016eefca8ecdb188e857dea9840f696f4"
+    },
+    {
+      "path": "examples/studio/s03_dependent_tool.json",
+      "bytes": 324,
+      "sha256": "f53a82cfdb8f976756df96b2cd10855353b90fce94d0a44434e6db5667f9aedd"
+    },
+    {
+      "path": "examples/studio/s04_filtered_reasoning_history.json",
+      "bytes": 362,
+      "sha256": "5481435a2e6f396173cfa7a775d0ce5f3150c44043112ed0ce214d35ea048f92"
+    },
+    {
+      "path": "langgraph.json",
+      "bytes": 267,
+      "sha256": "775766fc5f356181d73948bb13948139db62ad773dc69aab15041c76c85d3f81"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 1337,
+      "sha256": "4fa405bbc9c2f86b28c560a257f7b3865816fcf2a7a2224bcd20c694cfaf8380"
+    },
+    {
+      "path": "src/aion/__init__.py",
+      "bytes": 55,
+      "sha256": "958420c9c30ee4284fb9dc5fa2b435ba1b29e66c25f4cca7a468e3fe08897b1d"
+    },
+    {
+      "path": "src/aion/adaptive_execution.py",
+      "bytes": 98136,
+      "sha256": "10921e6c3fd1e9480c4b1967bd20689f34fee8edafc36afc7d296b6bd336b24f"
+    },
+    {
+      "path": "src/aion/adaptive_graph.py",
+      "bytes": 13320,
+      "sha256": "a224a7f8c7cc095ca5292766d4531a0d621840afc189c7d53a91dae5f58643a9"
+    },
+    {
+      "path": "src/aion/adaptive_retrieval.py",
+      "bytes": 102777,
+      "sha256": "c8d7658bab6db0b4e90e6789baff98db55a096ac956b5d28c57e2ba50c404bf2"
+    },
+    {
+      "path": "src/aion/agent.py",
+      "bytes": 8829,
+      "sha256": "f76be007f0122c641430afd0d5d359dd08c861e113aa69583d31dbeed87638ba"
+    },
+    {
+      "path": "src/aion/budgets.py",
+      "bytes": 400,
+      "sha256": "d3ee1bb5d75b0893357540b11c2076d43c7c57ed4fc4a0b972a7d2281ed9a736"
+    },
+    {
+      "path": "src/aion/claim_generation.py",
+      "bytes": 30907,
+      "sha256": "5beebed5ca6ed0d35ad1ae03e79c647e59ae74369b3b4a9ae3ac59ea403c572c"
+    },
+    {
+      "path": "src/aion/classification.py",
+      "bytes": 1871,
+      "sha256": "1d65ada56d6d68091fd8b6a52b97f6a1e280855456361c9766a7521b7df1887e"
+    },
+    {
+      "path": "src/aion/comparative_benchmark.py",
+      "bytes": 10831,
+      "sha256": "303ef50210ee67d82eabea64090058897e8d6720d04fbe5d8b0a085bae237fad"
+    },
+    {
+      "path": "src/aion/comparative_harness.py",
+      "bytes": 55568,
+      "sha256": "e5d9009baff1a913ec7686d99fb7f076e0181271adb39ad38b682a4796b685b3"
+    },
+    {
+      "path": "src/aion/comparative_results_analysis.py",
+      "bytes": 3585,
+      "sha256": "12966aeafa2e10e84240c079fcd235ddcb95dba1013158bed4171b7a63788484"
+    },
+    {
+      "path": "src/aion/config.py",
+      "bytes": 1114,
+      "sha256": "e280080991d63e9a29930e12b76a101873d9899f2c237033ad878685b07c301b"
+    },
+    {
+      "path": "src/aion/context.py",
+      "bytes": 896,
+      "sha256": "6b25fba9fef565ce0791da6f485b2fd7f792cf4c9f0c56cbdea9910e828a78f9"
+    },
+    {
+      "path": "src/aion/evaluation/__init__.py",
+      "bytes": 8082,
+      "sha256": "8515b23dcb8a5831a3e126240f2e46536bc9129a42cb5e924fe9ab8b02c4cd78"
+    },
+    {
+      "path": "src/aion/evaluation/adaptive_retrieval.py",
+      "bytes": 6034,
+      "sha256": "c62c948d130068cedb20e38b3b649d0246e224a714e126a95f2e2faef3148ce8"
+    },
+    {
+      "path": "src/aion/evaluation/artifact_io.py",
+      "bytes": 1110,
+      "sha256": "4c7f0032bce317e69f93f0c32fc697ddd988b50dfb28bb9f99f9d03aaa7ebde9"
+    },
+    {
+      "path": "src/aion/evaluation/autonomous.py",
+      "bytes": 26979,
+      "sha256": "105d9491bf6c62e6fdfae25906c66a1ba5e68a9d2384f8b87b597d79e2ac9ce1"
+    },
+    {
+      "path": "src/aion/evaluation/budget.py",
+      "bytes": 14054,
+      "sha256": "44afc2dd7aea1670199ab515a28eec20cae0187588d1b1e125fe3d6f4bc621da"
+    },
+    {
+      "path": "src/aion/evaluation/chunking_experiment.py",
+      "bytes": 5357,
+      "sha256": "6f2ad3c494a424b87160e98c9becc7624e7b36a6490808fa1269b9973bd8197c"
+    },
+    {
+      "path": "src/aion/evaluation/context_expansion.py",
+      "bytes": 8561,
+      "sha256": "0b4eedb737ee985831da44dc321adb2f2dfefebaf7cdf68eaf73c36162a1b887"
+    },
+    {
+      "path": "src/aion/evaluation/contracts.py",
+      "bytes": 29508,
+      "sha256": "14ea2d913687378afe74a623f40b7ede7c166a456c539ffce96f07fe44b79c62"
+    },
+    {
+      "path": "src/aion/evaluation/decomposition.py",
+      "bytes": 3348,
+      "sha256": "6b85c9ad3435e6680aa3324e1d50398b9a401431e9d4baacbbcc5140e394c042"
+    },
+    {
+      "path": "src/aion/evaluation/evaluators.py",
+      "bytes": 40247,
+      "sha256": "b9b59c68c481b17cdc8571ebdeb6bd93c0fb2c665099d46a9a627e7673ac3701"
+    },
+    {
+      "path": "src/aion/evaluation/historical.py",
+      "bytes": 11184,
+      "sha256": "2534278a00d0106a46b4d678c4c0d9792cad8d0d3a1518b18d6b77d3f6c86775"
+    },
+    {
+      "path": "src/aion/evaluation/hotpotqa.py",
+      "bytes": 16651,
+      "sha256": "ed4045b4a634fd5ce314a99ee606cc06a287bd23f6f84db539d892730c28dc5b"
+    },
+    {
+      "path": "src/aion/evaluation/hyde.py",
+      "bytes": 3236,
+      "sha256": "26415bc28fb8ffcde68f4dff5832db6c92315088ae691ca9abad4d68771b80c3"
+    },
+    {
+      "path": "src/aion/evaluation/multi_query.py",
+      "bytes": 3584,
+      "sha256": "9c33b98e34a004a729c67ba86aacaf8ef6459173e220505cffa25b21ab9713a9"
+    },
+    {
+      "path": "src/aion/evaluation/paired_comparison.py",
+      "bytes": 1749,
+      "sha256": "b724658b50b1c770f67987702103e1888171e59fbe7f945832d785bb7152ba7e"
+    },
+    {
+      "path": "src/aion/evaluation/paired_statistics.py",
+      "bytes": 1123,
+      "sha256": "34a783ad7a2f019f69dc443a0f5cb5b1bdf834dbedaa984f58ad593014235c7a"
+    },
+    {
+      "path": "src/aion/evaluation/production_adapters.py",
+      "bytes": 42677,
+      "sha256": "cfc7c41614665ee687f6d461f9148041ce0b94be725cb13561de9da77d146d32"
+    },
+    {
+      "path": "src/aion/evaluation/query_understanding.py",
+      "bytes": 8635,
+      "sha256": "fd0de0cf523ce9bfb2bae39030334723b416f7d626b406e9b46e9063e98ecc21"
+    },
+    {
+      "path": "src/aion/evaluation/reference_spans.py",
+      "bytes": 45700,
+      "sha256": "e62ab820eb8240c3761ca130bce8eee0f93f3ef1b33683528c31b2d06de89a0a"
+    },
+    {
+      "path": "src/aion/evaluation/retrieval.py",
+      "bytes": 24835,
+      "sha256": "5946d2ddcedfe38b7d29422b8c02daebfda8783f13f08b6006905cdb9cd90701"
+    },
+    {
+      "path": "src/aion/evaluation/runner.py",
+      "bytes": 47321,
+      "sha256": "571c4eea2ff5a2d41894a144d447a390d8304f4b3fa387bf1ff68d79f1959399"
+    },
+    {
+      "path": "src/aion/evaluation/scifact.py",
+      "bytes": 21783,
+      "sha256": "50b82e0c092d563a06a225377c5f8a446df38682f8531fab2ee41d36c4bb90b3"
+    },
+    {
+      "path": "src/aion/evaluation/scifact_rationales.py",
+      "bytes": 7135,
+      "sha256": "83067a4f49fa343613ffbaf1a4e008205fab45144adf22fd1ce682279d92c29f"
+    },
+    {
+      "path": "src/aion/evaluation/sparse_experiment.py",
+      "bytes": 8033,
+      "sha256": "88b29b892c107515eb3852b45da8c1de8fc6306b9fabeb4225858b6861441be6"
+    },
+    {
+      "path": "src/aion/evidence.py",
+      "bytes": 13210,
+      "sha256": "38ff0fe009ed7d0f603e7dfa6300bb233ad483279eb5c8136c83018b6288811a"
+    },
+    {
+      "path": "src/aion/evidence_agent.py",
+      "bytes": 27989,
+      "sha256": "bd4b88f140e3bc20e8524a05205b8ebc3e15288cc1790cb8656e360ca6839da7"
+    },
+    {
+      "path": "src/aion/evidence_coverage.py",
+      "bytes": 38541,
+      "sha256": "da962ce291b16379c294aaa49762df3e309fbeb681b6e44bf60942b31cc5ca5a"
+    },
+    {
+      "path": "src/aion/evidence_ledger.py",
+      "bytes": 32917,
+      "sha256": "d99ad2e75203f544c0ac99227da0d5e51fcd44f97da98cf09cead87b24773b26"
+    },
+    {
+      "path": "src/aion/experiment_capture.py",
+      "bytes": 5808,
+      "sha256": "d4f9d88519dab8223236f5c6d2cd5423e0d42599af1afd66168eb0f3df35f030"
+    },
+    {
+      "path": "src/aion/gap_driven_research.py",
+      "bytes": 43192,
+      "sha256": "e5f6777ab641fc3d21e49fc21f86a763ce35f5410a58dd57ee68d64963aa5601"
+    },
+    {
+      "path": "src/aion/graph_agent.py",
+      "bytes": 12374,
+      "sha256": "28dcb9209849ee365ff60a1f17ecf6116e229d365276973ab3ca1d253364d30a"
+    },
+    {
+      "path": "src/aion/graphs.py",
+      "bytes": 9425,
+      "sha256": "7da025fdf042f7e6fa9ae9c6cd9d38fdec038f0d555c8b1b3c70fff1c8f124c1"
+    },
+    {
+      "path": "src/aion/iterative_investigation.py",
+      "bytes": 70000,
+      "sha256": "6737089006e9ae959cfbc82143b70d0ef357a242ac5df5975fff5801abc8836b"
+    },
+    {
+      "path": "src/aion/models.py",
+      "bytes": 748,
+      "sha256": "758a5ded51f56966865e4062966b72c2a52d65b1dc33c595734c19ecbf4a2220"
+    },
+    {
+      "path": "src/aion/observability/__init__.py",
+      "bytes": 2225,
+      "sha256": "bf3514f345f31448c05f40a3df59b0a1158b65ac97e9144e7769734ae0eca0ec"
+    },
+    {
+      "path": "src/aion/observability/configuration.py",
+      "bytes": 4956,
+      "sha256": "b2e9b9068361f07abb3f825283ed53d6636fa68ffcc00567170a49e09de7494e"
+    },
+    {
+      "path": "src/aion/observability/contracts.py",
+      "bytes": 7787,
+      "sha256": "1ea019baf7fed2c5e5a7fc382f4a967d0f60b4012f869f067c36e818629ff410"
+    },
+    {
+      "path": "src/aion/observability/metadata.py",
+      "bytes": 14035,
+      "sha256": "9e3a7a59992c6ac54b07eb1d11c7a9a4d40340e5d3b12eeed00cc21d9feb4908"
+    },
+    {
+      "path": "src/aion/observability/metrics.py",
+      "bytes": 61205,
+      "sha256": "011cce5b1d6f73683b868a6497446bc47549f3f1b66efb0d66306a34cccda407"
+    },
+    {
+      "path": "src/aion/observability/projection.py",
+      "bytes": 64769,
+      "sha256": "cd4dc022b9a9649049162aadac1336fa482c28e086ef3a66f2bf2aab9bf07636"
+    },
+    {
+      "path": "src/aion/observability/runtime.py",
+      "bytes": 13863,
+      "sha256": "2b561d54bfe034c84533143a08e5b820dae2a934d291c7d1960731af365e6956"
+    },
+    {
+      "path": "src/aion/observability/serialization.py",
+      "bytes": 704,
+      "sha256": "f6fabe5522a4e0e461a388a4feafda0469e22b02b4e102c1aa9ef13c0e0f86c1"
+    },
+    {
+      "path": "src/aion/observability/timing.py",
+      "bytes": 14855,
+      "sha256": "ff612a136da587aeb6edbf5974d514135858320920e6b162986adfa7b8e18a24"
+    },
+    {
+      "path": "src/aion/operation_recovery.py",
+      "bytes": 15333,
+      "sha256": "6d514157de456c30a15f8a43d1f1358bd48a1f8f93d0b4f833fdcad202d4da52"
+    },
+    {
+      "path": "src/aion/phase2_capabilities.py",
+      "bytes": 30358,
+      "sha256": "7f5078cde0cff57eee20bff42271c8f25225c07c91903aef8d349b93a37771af"
+    },
+    {
+      "path": "src/aion/plan_compilation.py",
+      "bytes": 31983,
+      "sha256": "5dd7c59e9e813171d9779c6f1ae13f1c8d5a298e354b4fef6a0befe321e07368"
+    },
+    {
+      "path": "src/aion/plan_executor.py",
+      "bytes": 75677,
+      "sha256": "3e52ffa79cc3fee349d1d70a237ce525e3aaa897d009e210847e14222fdee56a"
+    },
+    {
+      "path": "src/aion/planned_research.py",
+      "bytes": 25940,
+      "sha256": "bde953f43abf155848c5f2b93fa329f6e0b2648b1c18102198bb752c1cdf1f4b"
+    },
+    {
+      "path": "src/aion/planning.py",
+      "bytes": 1880,
+      "sha256": "8255607e5a359156ec8e5c5907011e632533bd07c5ce7041b6f4d8331638d4e5"
+    },
+    {
+      "path": "src/aion/procedural_verification.py",
+      "bytes": 32132,
+      "sha256": "cacc82fa928a46dc9fed52aa1ba56579471349a8949b82ad8c40f11b9bb6ee5a"
+    },
+    {
+      "path": "src/aion/production_research.py",
+      "bytes": 41739,
+      "sha256": "946785b762daeb10d781aa8b43d46d43002b7a24fbf611586c6999670a514d59"
+    },
+    {
+      "path": "src/aion/progressive_research.py",
+      "bytes": 97030,
+      "sha256": "b9bdb4704883af76d26815b243b92809e39471a7da9037095709ecae6616a817"
+    },
+    {
+      "path": "src/aion/query_understanding.py",
+      "bytes": 89640,
+      "sha256": "d7d6fb9612bdd3601581f7a1d3437a87996754602ea49113d66554002df920b2"
+    },
+    {
+      "path": "src/aion/research.py",
+      "bytes": 532,
+      "sha256": "8d70a1cc1e96422a6cdb74541ebc1206c2aeca1809f5151a50f8b3e0b7178d05"
+    },
+    {
+      "path": "src/aion/research_agent.py",
+      "bytes": 11461,
+      "sha256": "2380ad4a4c7d4af0b427182cbeed9b98024c345c72d6da27f58b0815e89d9f8b"
+    },
+    {
+      "path": "src/aion/research_assessment.py",
+      "bytes": 16465,
+      "sha256": "7fd9ce6a4b0ca00dd1eb0a76d8354eac5a6bd5c4f3d4d3020ce547892bc70a32"
+    },
+    {
+      "path": "src/aion/research_plans.py",
+      "bytes": 34235,
+      "sha256": "28ef54316cf2e5129e3a5c4fe554594124aa7ca3d3c59c23f5f3b1527d983a78"
+    },
+    {
+      "path": "src/aion/research_run.py",
+      "bytes": 65964,
+      "sha256": "bd71fbc416aed26732988de35e78842bd9a23b030d9bef5fd14d4ddceac8b005"
+    },
+    {
+      "path": "src/aion/research_session_graph.py",
+      "bytes": 71421,
+      "sha256": "cda402c0c933d0ff7b2c0259b9c7d14c25ee4fbe4c86bebfe8d6d4c788f34f7a"
+    },
+    {
+      "path": "src/aion/retrieval/__init__.py",
+      "bytes": 10378,
+      "sha256": "8f8480f4139ba1855b730db2543b85206e3a6eab60069e5346964d437bb25310"
+    },
+    {
+      "path": "src/aion/retrieval/actions.py",
+      "bytes": 53669,
+      "sha256": "0e931c6588550ae0055c8bda01bb2a56b1f1ed4fd5ffb399ae1ef607996f6b92"
+    },
+    {
+      "path": "src/aion/retrieval/adaptive_actions.py",
+      "bytes": 19027,
+      "sha256": "b9ec20bd02cbad67d42c9007a7a7d743d1f0676f8a63f07e880b2c3a2d833fca"
+    },
+    {
+      "path": "src/aion/retrieval/chunking.py",
+      "bytes": 12507,
+      "sha256": "b550ab0b9b39bcd6e64bcd2ca08823bf0a5fc742ef0cc0205ee8353687ec7f4d"
+    },
+    {
+      "path": "src/aion/retrieval/context_configurations.py",
+      "bytes": 4045,
+      "sha256": "e981de28832be59378b1b2b50aa8501eebd8c9297a639b9488e561829df505c3"
+    },
+    {
+      "path": "src/aion/retrieval/context_expansion.py",
+      "bytes": 37514,
+      "sha256": "0837de7016652a30ae9f8dcb37e3c6c7ad02ecbf6615d715dbe0d014c739b5e5"
+    },
+    {
+      "path": "src/aion/retrieval/context_selection.py",
+      "bytes": 37986,
+      "sha256": "4ac9069b5ed2e5f8db9bc508a6264baa4ba46f8ac98d982bd0fdfcfd6d22156f"
+    },
+    {
+      "path": "src/aion/retrieval/corpus.py",
+      "bytes": 24187,
+      "sha256": "26446779d5f7e88ea270e23155aab17e772dffb670d10c44f5385cbb8d30042d"
+    },
+    {
+      "path": "src/aion/retrieval/decomposition.py",
+      "bytes": 51848,
+      "sha256": "5a924b4658bf88dba629310789ceaa6e4fd1630b2dc42e772d1aa99319d1afba"
+    },
+    {
+      "path": "src/aion/retrieval/dense.py",
+      "bytes": 60735,
+      "sha256": "ff16c757a405aae3623d85e55d4ff3286c704e66b29f1d74586ddcda52105125"
+    },
+    {
+      "path": "src/aion/retrieval/document_extraction.py",
+      "bytes": 14037,
+      "sha256": "893cb5f59836058ab8efed140c14e24754c9603a6d6a62bb870b067442116086"
+    },
+    {
+      "path": "src/aion/retrieval/document_fetch.py",
+      "bytes": 13963,
+      "sha256": "87e1482cd5752b92855d7df0c29073c0a62d1a4d2c11fab56d572372ddd257a6"
+    },
+    {
+      "path": "src/aion/retrieval/document_inspection.py",
+      "bytes": 7948,
+      "sha256": "5dbbab6922eacc442932bb9c5e54bcf119a87887c73490b5db10abf3021e259f"
+    },
+    {
+      "path": "src/aion/retrieval/documents.py",
+      "bytes": 15023,
+      "sha256": "832910a981273ff4f09fc95d19101a56481b0c9560a061dff29ba1f9b78cd4d5"
+    },
+    {
+      "path": "src/aion/retrieval/embeddings.py",
+      "bytes": 14991,
+      "sha256": "d89f668b087180f03feabdecc481d62858af8a29e0e25ec756dec3aefc98ffa5"
+    },
+    {
+      "path": "src/aion/retrieval/errors.py",
+      "bytes": 2719,
+      "sha256": "4cdbdfafaf16ef267dcb6c762f314dd51b43f01b32a27f793079cee8e40e0e84"
+    },
+    {
+      "path": "src/aion/retrieval/http.py",
+      "bytes": 4486,
+      "sha256": "3ecfed3945ca7b7fa12088877ed440e92a770997a30676eadf3b3b2b9a44ec71"
+    },
+    {
+      "path": "src/aion/retrieval/hybrid.py",
+      "bytes": 32652,
+      "sha256": "397463565c8e299c80446cf22102cd4c3206f091c22f784a100aca03e129f49a"
+    },
+    {
+      "path": "src/aion/retrieval/hyde.py",
+      "bytes": 46672,
+      "sha256": "062baa304b933c5e45e3ab39974b69f0e81644fcf2ab4f5beda743011bfa9392"
+    },
+    {
+      "path": "src/aion/retrieval/ingestion.py",
+      "bytes": 11503,
+      "sha256": "5835a72fb8bb4cfe900391ff8a63af1c2919c99f75e7f6e4ae58cee092b076c1"
+    },
+    {
+      "path": "src/aion/retrieval/inspection.py",
+      "bytes": 379,
+      "sha256": "3eaafd0982ee68a9d936bdb939176e05bd227b905899bd3ee2fb12dc0128f05b"
+    },
+    {
+      "path": "src/aion/retrieval/inspection_tools.py",
+      "bytes": 26782,
+      "sha256": "21c47c8233709b937b1e3caf98f360c018647303659e98a4082782272f080789"
+    },
+    {
+      "path": "src/aion/retrieval/inspectors.py",
+      "bytes": 25978,
+      "sha256": "1b3fb8f72065c6e077633e788d53d01bf3529418add637605a1b718ad94513ab"
+    },
+    {
+      "path": "src/aion/retrieval/lifecycle_actions.py",
+      "bytes": 13489,
+      "sha256": "958aee6e148efffd3ebf841ab5cf0088406a107991e789dee7902dcfb6cd8a17"
+    },
+    {
+      "path": "src/aion/retrieval/multi_query.py",
+      "bytes": 62505,
+      "sha256": "4a1f7098ec0dc42e2f17d60b1c499f6e0e61bd7dc42050ff282ca6ae56f4f1dd"
+    },
+    {
+      "path": "src/aion/retrieval/openalex.py",
+      "bytes": 7406,
+      "sha256": "9396a6c97011cafc453d4c5e7a00c4fb2828929326717cbb85e536890a945107"
+    },
+    {
+      "path": "src/aion/retrieval/protocols.py",
+      "bytes": 352,
+      "sha256": "f03a9fc40800e7b821134bee41bf49d9ecde70458968945dc4f85e6ee57d20b1"
+    },
+    {
+      "path": "src/aion/retrieval/reranking/__init__.py",
+      "bytes": 1490,
+      "sha256": "2a1271b01ef79d4e666f36da47d4cadb76f24e774ddc7fdf358f4853f15aaf07"
+    },
+    {
+      "path": "src/aion/retrieval/reranking/candidate_pool.py",
+      "bytes": 36207,
+      "sha256": "2963331da3b75056f7ec5de120e113d5694e73577c38479fc570bb339ea0c0f7"
+    },
+    {
+      "path": "src/aion/retrieval/reranking/contracts.py",
+      "bytes": 8121,
+      "sha256": "cf24bbe18349221368465d48067ba693c62f50f878e46ce2c154c849e1915b9e"
+    },
+    {
+      "path": "src/aion/retrieval/reranking/engine.py",
+      "bytes": 13757,
+      "sha256": "ead9be8dce442ad73edf23da19738513c1e6cfd9cec9b5f14c317f5bad3722b4"
+    },
+    {
+      "path": "src/aion/retrieval/reranking/providers.py",
+      "bytes": 27632,
+      "sha256": "7437864a92ff98e759ac242c4d414c650e10a2ae2e14d1fb8d0913126f066cb1"
+    },
+    {
+      "path": "src/aion/retrieval/reranking/score_store.py",
+      "bytes": 7963,
+      "sha256": "375e0350e02c0ea7e682fa65a913303391806e799cb98bbe975ddd6931a52301"
+    },
+    {
+      "path": "src/aion/retrieval/results.py",
+      "bytes": 7180,
+      "sha256": "bbcba079bb166ee737cfc15d10a86373f5010c08874553c5704f65f705d11c70"
+    },
+    {
+      "path": "src/aion/retrieval/schemas.py",
+      "bytes": 3100,
+      "sha256": "9e9a6110a4aa0c054663c5c9284d027753732698cff361d76ba65b6904575a89"
+    },
+    {
+      "path": "src/aion/retrieval/semantic_chunking.py",
+      "bytes": 23334,
+      "sha256": "37df13b24ecce67dbb8282ce76716d130ff8a2f1baf2e78d2b3fa0c15d2ede13"
+    },
+    {
+      "path": "src/aion/retrieval/storage.py",
+      "bytes": 77602,
+      "sha256": "687dfc66e6743690ab6ca646347358510e8a280c1152397e2a1dd0e04f6bfa96"
+    },
+    {
+      "path": "src/aion/retrieval/tools.py",
+      "bytes": 4257,
+      "sha256": "a31d86bd36ab1dbfc6e58e208407bc164d963528ba68f19d1859089424bea80d"
+    },
+    {
+      "path": "src/aion/retrieval/wikipedia.py",
+      "bytes": 3872,
+      "sha256": "b34c10e49ea29aa27c3e4dd01d8ccfc33ef6fcccde090af1cd854dd07a998391"
+    },
+    {
+      "path": "src/aion/retrieval/workspace.py",
+      "bytes": 19930,
+      "sha256": "b108fcf12407ab6ec806076e800b2259101cb81e25ff9dbdbd15c978bbcaa723"
+    },
+    {
+      "path": "src/aion/schemas.py",
+      "bytes": 2320,
+      "sha256": "4a97c16c8a4ec4fa54703103d6147c7504f86b3b4d9544030c4c73e8de6f9866"
+    },
+    {
+      "path": "src/aion/semantic_coverage.py",
+      "bytes": 20205,
+      "sha256": "47ed5531e31e900d779238b2445472baefc80223e4804e899866913d5ded6b0e"
+    },
+    {
+      "path": "src/aion/session_manager.py",
+      "bytes": 20544,
+      "sha256": "49ea58cf97454e5adf043900620701fe5dd99df461daa28ff54ec62e07edfe72"
+    },
+    {
+      "path": "src/aion/sessions.py",
+      "bytes": 12141,
+      "sha256": "2ee9ca63b96f1e9190faff418b4d5f1dee4e908dbce2a965bd4d0d71686c342d"
+    },
+    {
+      "path": "src/aion/studio.py",
+      "bytes": 2173,
+      "sha256": "4d6414bf7548e02f22a9d9d00b6bb5847273bdebd7e0147808821dd5ee1eb3bf"
+    },
+    {
+      "path": "src/aion/synthesis.py",
+      "bytes": 41863,
+      "sha256": "12c74484a6333dbbacca126f79b94b99223fb4a44414f81b41edcc36257d62e6"
+    },
+    {
+      "path": "src/aion/tool_execution.py",
+      "bytes": 2950,
+      "sha256": "8bf32b2ff529adbd85b65e1e060d65abc324cfb28a92b74b9737ce9ab515a82b"
+    },
+    {
+      "path": "src/aion/tools.py",
+      "bytes": 2893,
+      "sha256": "2d8fe4f02d3cbad9e588e2d69478e82573e76f21fec4b61fd08917861b8c559f"
+    },
+    {
+      "path": "src/aion/verification.py",
+      "bytes": 94257,
+      "sha256": "3c1806e8c2955dbe1298a29b4038dc621b500f843d84889ea9c5c9f487306c72"
+    },
+    {
+      "path": "tests/fixtures/public-evaluation-v1.json",
+      "bytes": 2529,
+      "sha256": "0dd0ba22f8df95644ffe7533a13974e79a1b3e7720c14bf2abc311d4a6b783e0"
+    },
+    {
+      "path": "tests/test_adaptive_execution.py",
+      "bytes": 47544,
+      "sha256": "3418ddd6bdb6b2860bad4f66625257f4aa3a7749b0146873b1604a132cd3ea6c"
+    },
+    {
+      "path": "tests/test_adaptive_retrieval.py",
+      "bytes": 46073,
+      "sha256": "dd1e7d5757331733a9f8f264786a43fe0bf5697767e7f5d97c3c8b2346ae5448"
+    },
+    {
+      "path": "tests/test_agent.py",
+      "bytes": 15043,
+      "sha256": "4e318b58134e850f6b779c80b01b80adedc614e01b76302d9f441d11d9c7cf97"
+    },
+    {
+      "path": "tests/test_agent_consolidation.py",
+      "bytes": 6893,
+      "sha256": "01d366b847c36d68682e6293cebad5b02d3acbf1139a472124559e234a8e64c2"
+    },
+    {
+      "path": "tests/test_autonomous_numerical_integration.py",
+      "bytes": 18604,
+      "sha256": "1408b2f5f834fe28c3ba47ebb7c3198722b2483824d4caac653bfbd47a9d1c6b"
+    },
+    {
+      "path": "tests/test_canonical_ingestion.py",
+      "bytes": 13983,
+      "sha256": "32e21330875b74e4946d9d5d3062821cd60690ce738e048e8793d9dbee27e9b3"
+    },
+    {
+      "path": "tests/test_checkpoint_inspection.py",
+      "bytes": 4524,
+      "sha256": "0e1b5d93861b8371d0aba050ae6316222a0bd3a2c0c4adc253ca5c73820f8c95"
+    },
+    {
+      "path": "tests/test_checkpointing_fundamentals.py",
+      "bytes": 2544,
+      "sha256": "8e1b14d08bcc76e67ba0ec3411494b41b63138384357458dbce6a21e4497f083"
+    },
+    {
+      "path": "tests/test_chunking_strategies.py",
+      "bytes": 16000,
+      "sha256": "6be77447a7f6685857d066ba6fb669dd11b20c4ca7295df92fab7a6fda3dd7b0"
+    },
+    {
+      "path": "tests/test_claim_generation.py",
+      "bytes": 17283,
+      "sha256": "688a69a1574bf0f7eeb963cad7ea8ba7311d496198ff94ef0235d72fec82974d"
+    },
+    {
+      "path": "tests/test_comparative_harness.py",
+      "bytes": 26409,
+      "sha256": "a9b5b2cb0b25da4a175b61347a489328841c351d7398cfc4c9d21fd1bc59f13a"
+    },
+    {
+      "path": "tests/test_completed_action_tracking.py",
+      "bytes": 6782,
+      "sha256": "5dfebe705a5f7510ff83b00cd73eb7bb26120d4c5867d68278044801741a4b1f"
+    },
+    {
+      "path": "tests/test_conditional_human_intervention.py",
+      "bytes": 5288,
+      "sha256": "f7686ecc63deac04b7843e169db05e697180b937ccc538b93738620923d03636"
+    },
+    {
+      "path": "tests/test_config.py",
+      "bytes": 1487,
+      "sha256": "05fa18216bc57fe7c17bc4de30ba44b365a2bf59b53a9b19b60d368746902652"
+    },
+    {
+      "path": "tests/test_context.py",
+      "bytes": 4684,
+      "sha256": "5f4afe41696384d2f30e81c6a8b1dab6d9f19b2a545ebe66d2c466ef04dd72ed"
+    },
+    {
+      "path": "tests/test_context_expansion.py",
+      "bytes": 25176,
+      "sha256": "e01bee4d1a0128c2baea05616263b26d8c655b1d41712d0fc51104dd710e01da"
+    },
+    {
+      "path": "tests/test_context_selection.py",
+      "bytes": 15451,
+      "sha256": "08d4bbc8f9542fc5088b510090301dac0c57e509455cc9585785434d8fa0bc76"
+    },
+    {
+      "path": "tests/test_controlled_node_failure.py",
+      "bytes": 5312,
+      "sha256": "2cca8b7e75ecb451773b766ca3a1844ee140b6db930944e3cff49ee0e82a0835"
+    },
+    {
+      "path": "tests/test_corpus_retrieval.py",
+      "bytes": 10758,
+      "sha256": "f4db115497e5852a8a2e8d194b0af7aaaa8deb3fdf5dd516d63b4efafcd78074"
+    },
+    {
+      "path": "tests/test_dense_retrieval.py",
+      "bytes": 33511,
+      "sha256": "aaad3effdcdc1cf8d2174c3cba1acdbbf7b1d32dfa28a393eaf182149382da08"
+    },
+    {
+      "path": "tests/test_document_extraction.py",
+      "bytes": 21861,
+      "sha256": "8d2fdc4f6b22ca14234fda68412d67262c42cac4b48e1cf7e10b7d484cf06084"
+    },
+    {
+      "path": "tests/test_duplicate_operation_prevention.py",
+      "bytes": 6086,
+      "sha256": "afae7f1902f1e2012cd8fc8f03968460f229b1716da5f157062a6c903b2e294c"
+    },
+    {
+      "path": "tests/test_durable_interrupt_restoration.py",
+      "bytes": 4094,
+      "sha256": "ac5b12fb5b3d6c2c19ebc46adbe46dabed2cb81a001712cae65108ea94f40c44"
+    },
+    {
+      "path": "tests/test_durable_thread_isolation.py",
+      "bytes": 3397,
+      "sha256": "31e5160f6aac4c559e15429cedbaff6b87aa26e15d041eba737b2552c0d2bf35"
+    },
+    {
+      "path": "tests/test_dynamic_interrupts.py",
+      "bytes": 5192,
+      "sha256": "3d7f30788c1365ea8a5aa2818dddf9353c72d026c877e3670519bd4c9cdc3501"
+    },
+    {
+      "path": "tests/test_embedding_provider.py",
+      "bytes": 7080,
+      "sha256": "3f3132528f6bd5a06af7edc58eb82e36cfa764c231ea5a88a11a506f175faa7b"
+    },
+    {
+      "path": "tests/test_evidence.py",
+      "bytes": 9543,
+      "sha256": "a1b6e0273ac140385bcaee01deb6c2752c320f6de8489b13318f02455a413c38"
+    },
+    {
+      "path": "tests/test_evidence_agent.py",
+      "bytes": 21961,
+      "sha256": "ef9263306fca635d58a2df773bd508c7f6ecedcab01892c5ca5c739bf32ab41e"
+    },
+    {
+      "path": "tests/test_evidence_ledger.py",
+      "bytes": 22174,
+      "sha256": "7de395901b2ce4d814561ab4e01709ed2d119fd8fdbb5c12e18ac96a32d534c5"
+    },
+    {
+      "path": "tests/test_execution_event_contracts.py",
+      "bytes": 6630,
+      "sha256": "66f6e643dbbfc2935668087f2913bf1c58e62a5d51003902f8db0e59e2bf07b9"
+    },
+    {
+      "path": "tests/test_experiment_budget.py",
+      "bytes": 13854,
+      "sha256": "ddbcc6baac7b4c23c6b47ec96f6420ca809a234b78b7e77ae97a9959ac2eb16f"
+    },
+    {
+      "path": "tests/test_framework_execution_tracing.py",
+      "bytes": 7093,
+      "sha256": "ebf32fee4a3fe41ec1a0aec478de98667de2ab5dca3337eca693b73d930226e2"
+    },
+    {
+      "path": "tests/test_gap_driven_research.py",
+      "bytes": 27078,
+      "sha256": "6754987a97a9e17c449bb697d3adf239b9d702498f4b201265ce6c70d5a3cb12"
+    },
+    {
+      "path": "tests/test_graph_agent.py",
+      "bytes": 28957,
+      "sha256": "2fb8e3baf1fc0cbced2725c4d42b3e6f46f002deaf2775c7d2b3616b82d2a7c6"
+    },
+    {
+      "path": "tests/test_graphs.py",
+      "bytes": 15497,
+      "sha256": "dfde88bca61282a841bd1eb62c9b6d7889be4ce2b8dcb608fbd6e676cdd3647c"
+    },
+    {
+      "path": "tests/test_human_in_the_loop_research.py",
+      "bytes": 5277,
+      "sha256": "c6ce4aebc7bdfa4ee2117f5b1ba0ff602ef47344c7dc9fd1cf07cc43626d0efe"
+    },
+    {
+      "path": "tests/test_hybrid_retrieval.py",
+      "bytes": 41087,
+      "sha256": "8875d5c159bb407531af2a45e93a9a092eb6ca1badd07e54ab8578239ea61650"
+    },
+    {
+      "path": "tests/test_integrated_metric_consistency.py",
+      "bytes": 4338,
+      "sha256": "a3eb6f95123bb6081442f0f595670b3d06ba5d2442d85aea4620a15af1a48a7e"
+    },
+    {
+      "path": "tests/test_integrated_operation_recovery_evaluation.py",
+      "bytes": 4921,
+      "sha256": "315cc2c16f18aaf14ba2a09ff58dfdf5d8703d15e36dd4cb2345f6e21e2fedb0"
+    },
+    {
+      "path": "tests/test_iterative_investigation.py",
+      "bytes": 24872,
+      "sha256": "2bc6cb79a669232f3d136e7471d96eef28edd41249c92dd621acd09ab6a22b4a"
+    },
+    {
+      "path": "tests/test_langsmith_tracing_fundamentals.py",
+      "bytes": 2145,
+      "sha256": "a63a6f76dba500e8c6f7d1c8ad676d4ed7117e5dfd5cd6d84262cbac2a24e0ef"
+    },
+    {
+      "path": "tests/test_latency_and_execution_breakdown.py",
+      "bytes": 4339,
+      "sha256": "4c886f441c10c9d434b67d204c471ba10e8dcc39eaac638785dbc3501c5a450e"
+    },
+    {
+      "path": "tests/test_lexical_index_lifecycle.py",
+      "bytes": 14053,
+      "sha256": "04c2e9f4336b50256e548ea4eedddf071a4dbb0c540cf6161a8ab0deaf9882ed"
+    },
+    {
+      "path": "tests/test_missing_information_clarification.py",
+      "bytes": 6601,
+      "sha256": "fe3ab48f44c718e6d123195725e827d690b12a3f2b2da14bbecaaddeabd7989d"
+    },
+    {
+      "path": "tests/test_models.py",
+      "bytes": 1061,
+      "sha256": "c50a09e0f6471fe687cb71f13c7f55174caa6af63fdbd4c7557a96fabe68ef5a"
+    },
+    {
+      "path": "tests/test_optional_observability.py",
+      "bytes": 16120,
+      "sha256": "b99c97fc6d57951d4ca6b6310e978aeac46ffb79769dd1a3e66ac372e292388d"
+    },
+    {
+      "path": "tests/test_persisted_execution_recovery.py",
+      "bytes": 4410,
+      "sha256": "828edd2f79ca89d0f155ded0db91c34514c6683e57438b61820b5f472ab49857"
+    },
+    {
+      "path": "tests/test_persistent_architecture_evaluation.py",
+      "bytes": 7600,
+      "sha256": "64a8f9da3f228aeb9911865db6b216b021db60574a27cc52c8139ade4f6601a4"
+    },
+    {
+      "path": "tests/test_persistent_reducer_behaviour.py",
+      "bytes": 6698,
+      "sha256": "bea3b2fb9c45e58465d1236353720ea720393362b92b87411ab6b97291df66c5"
+    },
+    {
+      "path": "tests/test_persistent_research_graph.py",
+      "bytes": 7856,
+      "sha256": "f03c1f5d6614b21104a8c142f957b0cdef155bccb450adcf74dd2d753cf3e337"
+    },
+    {
+      "path": "tests/test_persistent_research_state.py",
+      "bytes": 5100,
+      "sha256": "c84fc5817a8b92db45439b8d20194fe639745a3fad8e0f94cb3384ca73806ee5"
+    },
+    {
+      "path": "tests/test_pipelines.py",
+      "bytes": 4950,
+      "sha256": "1b9936f4a84942745a1caf9804b9aff998474497b0728b5f2505dd22a53ca64d"
+    },
+    {
+      "path": "tests/test_plan_executor.py",
+      "bytes": 29783,
+      "sha256": "33cb12c39319076508f51e4d1268f99e01cf78603b51c5b80677ce4025abdfaa"
+    },
+    {
+      "path": "tests/test_planned_research.py",
+      "bytes": 26289,
+      "sha256": "f8d2343e52ce8d806391098d84334b040f2c33614d15853e654a29921b025d23"
+    },
+    {
+      "path": "tests/test_planning.py",
+      "bytes": 1365,
+      "sha256": "3cd054e5d30324c04745eeea4e0ee47ec1300a305dff942a7f212bbebec50795"
+    },
+    {
+      "path": "tests/test_process_restart_persistence.py",
+      "bytes": 2388,
+      "sha256": "74fe579c688fb0fb6eac36392f7064c02e27b8e192fa3b4c074ce1c251c0e162"
+    },
+    {
+      "path": "tests/test_production_architecture_evaluation.py",
+      "bytes": 17602,
+      "sha256": "278cd7b44f07f629f7de6eefea3f2b8bc4f22c7ff05b28c435f91f741a4946a0"
+    },
+    {
+      "path": "tests/test_production_execution_traces.py",
+      "bytes": 7565,
+      "sha256": "3104a1bcac2934cbb9c534e4f42f35e8043a988da180f6b165a1008cc3d863b2"
+    },
+    {
+      "path": "tests/test_production_research.py",
+      "bytes": 19382,
+      "sha256": "68876da45ac67f9fcaba5cf44d39555fd3abed9151448b022f0cf9776b68786f"
+    },
+    {
+      "path": "tests/test_progressive_research.py",
+      "bytes": 21317,
+      "sha256": "42a68e83ba0fc72a7e2b797a533872d24137b87fb8bcc2e383be9105e1878046"
+    },
+    {
+      "path": "tests/test_public_evaluation_fixture.py",
+      "bytes": 1613,
+      "sha256": "c697179d172c16a950b26c0922045b9147af73515038522e28e5aa67be827a8d"
+    },
+    {
+      "path": "tests/test_reproducible_evaluation_runner.py",
+      "bytes": 30308,
+      "sha256": "847a46e9563920026a2cee3e7693f33bbec7700552de9cf1972a5c7d7ec63738"
+    },
+    {
+      "path": "tests/test_reranking_contracts.py",
+      "bytes": 8083,
+      "sha256": "f901aab0cf4e08d76572d0990e8d59d72560ca54d81432e318ef1695d0c13824"
+    },
+    {
+      "path": "tests/test_research.py",
+      "bytes": 387,
+      "sha256": "e31ac44abba3498f1758ac0c5e4f4b9b126f513dd2d512c380013d24a94d9e56"
+    },
+    {
+      "path": "tests/test_research_agent.py",
+      "bytes": 9647,
+      "sha256": "ddf7400876346c7f70f3116b1d3798825c593180f56052bcf9c1451e8b555d3a"
+    },
+    {
+      "path": "tests/test_research_assessment.py",
+      "bytes": 10075,
+      "sha256": "ce8c280f27061df345c0c4f0aa903e2862cd0731e437eef09ea642454074f851"
+    },
+    {
+      "path": "tests/test_research_metadata_tracing.py",
+      "bytes": 7310,
+      "sha256": "e23fef8a61450b8438bb620e6b919cff655aa50102cc6f207a027f84db9c040b"
+    },
+    {
+      "path": "tests/test_research_operation_recovery.py",
+      "bytes": 4263,
+      "sha256": "96378fd1218b38ee31b55742e6339a2b41c8af2083700192d14fc8c0476b695e"
+    },
+    {
+      "path": "tests/test_research_plan_approval.py",
+      "bytes": 5092,
+      "sha256": "f2b3001d4a8ce683c0b541a0774162f8d487a2debedd64615e6a3c3ff6ecc9e3"
+    },
+    {
+      "path": "tests/test_research_plans.py",
+      "bytes": 13363,
+      "sha256": "7ed7e50d6bcae9238c58adbf41056689ac9e0963256623e687b6be399074ec3b"
+    },
+    {
+      "path": "tests/test_research_run.py",
+      "bytes": 32171,
+      "sha256": "653a48108a17d691124590d2d1af995e50f8ed616841229423ea102fdbfecc21"
+    },
+    {
+      "path": "tests/test_research_session_interface.py",
+      "bytes": 10327,
+      "sha256": "5283362ba432ec93b1cf52b3d995bc8b8fc45656f02c7576470168f5c61c6041"
+    },
+    {
+      "path": "tests/test_research_session_isolation_evaluation.py",
+      "bytes": 4783,
+      "sha256": "98e89e3ff6791e3025c8cc8dfe61b9b518ca223dd5510723fdb90937b6758f1c"
+    },
+    {
+      "path": "tests/test_resource_aware_approval.py",
+      "bytes": 6922,
+      "sha256": "2a36ae7fcfa552c0fd14e877959e09234ca8a053c26df9ae7e18285099d0361a"
+    },
+    {
+      "path": "tests/test_resumable_research_investigation.py",
+      "bytes": 4872,
+      "sha256": "384cae165478d06010e67d40214b3b046bc53c940003fef13e4040c187f0d212"
+    },
+    {
+      "path": "tests/test_retrieval.py",
+      "bytes": 9433,
+      "sha256": "3f41b5fab102dce88a95fb173988c50e889a3348fa0509c314a61937834c6c4d"
+    },
+    {
+      "path": "tests/test_retrieval_tools.py",
+      "bytes": 5645,
+      "sha256": "cb7d006c5211b695eb8daea7767b9633679bbdda3d99f06d647002a594715c17"
+    },
+    {
+      "path": "tests/test_schemas.py",
+      "bytes": 4960,
+      "sha256": "7671add7adabfda26fa3a46e1f691f40871d82f7ecd70e149f6558fceaa81625"
+    },
+    {
+      "path": "tests/test_sequential_interrupts.py",
+      "bytes": 7270,
+      "sha256": "8370ed5b0a50efbf393aeefdb10605134cde4a5f92c9001e8cbb9a029f59da52"
+    },
+    {
+      "path": "tests/test_source_inspection_agent.py",
+      "bytes": 30574,
+      "sha256": "69e4700d0d54d967626e5ee95f44c6c56fa559448461d3df80c2791aa85f5be5"
+    },
+    {
+      "path": "tests/test_source_inspectors.py",
+      "bytes": 18889,
+      "sha256": "d5da6e6f0deef042b8a6608623444db95d4f8ef7f0d0ea03a3684d59b7c3625b"
+    },
+    {
+      "path": "tests/test_source_resolution.py",
+      "bytes": 11507,
+      "sha256": "e3da23a2b8df66f66bb6c441c9b99302af06443d98ddf085c01ff5ad30dcc1a0"
+    },
+    {
+      "path": "tests/test_sqlite_checkpointing.py",
+      "bytes": 4526,
+      "sha256": "98d5dbe044182e5930cbd7e3eb7d8f3bda554053403e0543609a11bf805660e5"
+    },
+    {
+      "path": "tests/test_structured_resume_input.py",
+      "bytes": 8460,
+      "sha256": "65f507e25de8570008e1bf06c3e77b8a23c2ba750e176c18f31ac5490dd0d800"
+    },
+    {
+      "path": "tests/test_structured_state_serialization.py",
+      "bytes": 6719,
+      "sha256": "da4a473bdc9c46dc5eb8113a608b018623c1ad674b4eac95fb5f53103d487af6"
+    },
+    {
+      "path": "tests/test_studio.py",
+      "bytes": 8346,
+      "sha256": "ed061b98923f335f928231855002bd6eaa20a0952fd94dd533b3a31c24cc60bf"
+    },
+    {
+      "path": "tests/test_studio_intervention.py",
+      "bytes": 10762,
+      "sha256": "0de2c8865af83adeca1870bbcec824fa10c4513cbe63cf6634f338efd4ac9866"
+    },
+    {
+      "path": "tests/test_studio_persistent_research.py",
+      "bytes": 6443,
+      "sha256": "b9a8a086b57f6b9987d7437f6766e5f9ee42d8ff6819eb840725bc2957de7db0"
+    },
+    {
+      "path": "tests/test_synthesis.py",
+      "bytes": 4488,
+      "sha256": "0845787f2983920e54f4d568d0a054c3847e7a54d96cc6224d75e381efdee8e0"
+    },
+    {
+      "path": "tests/test_synthesis_model.py",
+      "bytes": 15290,
+      "sha256": "6ae7f41b4a498f1a2dcccac6e91862161282e947fe3a0beb5cb83360d959356b"
+    },
+    {
+      "path": "tests/test_thread_isolation.py",
+      "bytes": 3677,
+      "sha256": "26ff4c2f2ca2f0641b3fb536a9e62c9f7d12a696b1be166e31286b39779ad477"
+    },
+    {
+      "path": "tests/test_tool_execution.py",
+      "bytes": 3567,
+      "sha256": "b1817bef4d9becc12b1649f4a3e753542a4eea616792958a48a3acd55998e4bf"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "bytes": 4731,
+      "sha256": "b1ae4430b0883a2fbd5a8178fe97d5f9b42612cefe3f05b894f09f9954454cfa"
+    },
+    {
+      "path": "tests/test_trace_continuation_and_recovery.py",
+      "bytes": 3133,
+      "sha256": "496871df0bd4a42b973c0cad40a53bb00a04a828041e159f6a2ca2303afbd400"
+    },
+    {
+      "path": "tests/test_uncertain_external_execution.py",
+      "bytes": 8994,
+      "sha256": "6a9d925cc55737a2ecc90f8254f7b4dd936451f3ea5c3935049de30781682380"
+    },
+    {
+      "path": "tests/test_unified_resource_summaries.py",
+      "bytes": 7456,
+      "sha256": "a2c0a831c73976b83f862a7382ea8df91f620c8f25f8b571823f7f86dd4c775d"
+    },
+    {
+      "path": "tests/test_verification.py",
+      "bytes": 12207,
+      "sha256": "36c4e1e6d47d86a457ca7b49f1a91fe982aef0c4b86c43d348a799f793c18eea"
+    },
+    {
+      "path": "tests/test_verified_research_workflow.py",
+      "bytes": 6613,
+      "sha256": "0a8458f695f95e255668004aee88389e27dd4996f221f2dc5e8709b2c52919d2"
+    },
+    {
+      "path": "uv.lock",
+      "bytes": 680268,
+      "sha256": "2173ba895349a3e2e8181405c7f759d984ab594037abed8699fd3bb7118dccd2"
+    },
+    {
+      "path": "web-demo/README.md",
+      "bytes": 4349,
+      "sha256": "64a7567a8fda0cd1457ee51ac5080e6462fc655d8b0427b09dbd7612270b3885"
+    },
+    {
+      "path": "web-demo/biome.json",
+      "bytes": 457,
+      "sha256": "a1c8430f7215b5fc66a1bb402675960a6b377f8dbe9f4e9928908659955fbc7b"
+    },
+    {
+      "path": "web-demo/index.html",
+      "bytes": 555,
+      "sha256": "afa4f3d647bcca7af2390f32f32a2a0f5579566f5d956bb5e3994179514ba9b7"
+    },
+    {
+      "path": "web-demo/package-lock.json",
+      "bytes": 95661,
+      "sha256": "66744544004af42e32d72f8b8154cec4d8f9c31654dbd83a2c3ef70417c74d2c"
+    },
+    {
+      "path": "web-demo/package.json",
+      "bytes": 1131,
+      "sha256": "6ddc20c9f5f2ebe7744b8843a73a66d48b2c9d9299a048f939010654003c0ef0"
+    },
+    {
+      "path": "web-demo/public/LICENSE",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": "web-demo/src/fixtures/studio-fixture.json",
+      "bytes": 152302,
+      "sha256": "0ef4f51062993e10527d488d218f2e402b3f9ecd973e59795684a48bc96a0f53"
+    },
+    {
+      "path": "web-demo/src/main.tsx",
+      "bytes": 330,
+      "sha256": "17f25191115a3ca0095ce4a169d937e3c18f2ebf5b1caae5ebca7661cbe67c4e"
+    },
+    {
+      "path": "web-demo/src/studio/App.tsx",
+      "bytes": 43184,
+      "sha256": "738439dbd54244a758a0e21f572e12e39371776e299f2e1c8ef886f890c02a88"
+    },
+    {
+      "path": "web-demo/src/studio/styles.css",
+      "bytes": 39781,
+      "sha256": "5edcc89aeb5d68f34b6569118cdf47b92c5a24ee195cfea72de8c3c6bb4dd473"
+    },
+    {
+      "path": "web-demo/src/studio/types.ts",
+      "bytes": 623,
+      "sha256": "2fc05b08c53df06419b8969d7afa54af71dbd12755a6435ab040323393bf7b6a"
+    },
+    {
+      "path": "web-demo/tests/setup.ts",
+      "bytes": 150,
+      "sha256": "c2ccf2417a8183a91935356b3d91c9aefc75b23abe2e72e335e671c12654f65d"
+    },
+    {
+      "path": "web-demo/tests/studio.test.tsx",
+      "bytes": 5579,
+      "sha256": "0e9285c44e40929232faad8c079afafd956cfa9e2386a6c86eb6a40e068c7ebf"
+    },
+    {
+      "path": "web-demo/tools/generate_fixtures.py",
+      "bytes": 37739,
+      "sha256": "52e248e35f69aa8eb6b350d7eaed7f83932317b44a973fade735362f837e1050"
+    },
+    {
+      "path": "web-demo/tsconfig.app.json",
+      "bytes": 617,
+      "sha256": "227cdf5cda0975493bf19b8836bedaa2c8f13ec7d7337a34da36dc448774cced"
+    },
+    {
+      "path": "web-demo/vite.config.ts",
+      "bytes": 380,
+      "sha256": "c1a77695e2a82475d84e3b6bbc5c5b2e995ea360cc3682595c0a42ed2422f0cc"
     }
-  },
-  "included_files": [
-    ".env.example",
-    ".gitignore",
-    ".python-version",
-    "docs/architecture/ADR-001-model-abstraction.md",
-    "docs/architecture/ADR-002-langchain-foundations.md",
-    "docs/architecture/ADR-003-tool-calling-and-agent-execution.md",
-    "docs/architecture/ADR-004-langgraph-foundations.md",
-    "docs/architecture/ADR-005-langgraph-primary-orchestration.md",
-    "docs/architecture/ADR-006-research-execution-strategy.md",
-    "docs/architecture/ADR-007-persistent-research-sessions.md",
-    "docs/architecture/ADR-008-observability-and-evaluation.md",
-    "docs/architecture/persistent-research-sessions.md",
-    "docs/architecture/research-capabilities.md",
-    "examples/100_persistent_research_graph.py",
-    "examples/101_resumable_research_investigation.py",
-    "examples/102_human_in_the_loop_research.py",
-    "examples/103_research_operation_recovery.py",
-    "examples/104_research_session_interface.py",
-    "examples/105_persistent_research_studio.py",
-    "examples/106_persistent_research_studio_intervention.py",
-    "examples/107_integrated_operation_recovery_evaluation.py",
-    "examples/108_research_session_isolation_evaluation.py",
-    "examples/109_persistent_architecture_evaluation.py",
-    "examples/111_production_execution_traces.py",
-    "examples/112_trace_continuation_and_recovery.py",
-    "examples/113_unified_resource_summaries.py",
-    "examples/115_integrated_metric_consistency.py",
-    "examples/116_langsmith_tracing_fundamentals.py",
-    "examples/117_framework_execution_tracing.py",
-    "examples/118_research_metadata_tracing.py",
-    "examples/119_optional_observability.py",
-    "examples/122_reproducible_evaluation_runner.py",
-    "examples/64_synthesis_foundations.py",
-    "examples/78_checkpointing_fundamentals.py",
-    "examples/79_thread_isolation.py",
-    "examples/80_checkpoint_inspection.py",
-    "examples/81_persistent_reducer_behaviour.py",
-    "examples/82_sqlite_checkpointing.py",
-    "examples/83_process_restart_persistence.py",
-    "examples/84_durable_thread_isolation.py",
-    "examples/85_structured_state_serialization.py",
-    "examples/86_dynamic_interrupts.py",
-    "examples/87_structured_resume_input.py",
-    "examples/88_sequential_interrupts.py",
-    "examples/89_durable_interrupt_restoration.py",
-    "examples/90_research_plan_approval.py",
-    "examples/91_missing_information_clarification.py",
-    "examples/92_resource_aware_approval.py",
-    "examples/93_conditional_human_intervention.py",
-    "examples/94_controlled_node_failure.py",
-    "examples/95_persisted_execution_recovery.py",
-    "examples/96_completed_action_tracking.py",
-    "examples/97_duplicate_operation_prevention.py",
-    "examples/98_uncertain_external_execution.py",
-    "examples/99_persistent_research_state.py",
-    "examples/experiment_33/scenario_a.json",
-    "examples/experiment_33/scenario_b.json",
-    "examples/experiment_33/scenario_c.json",
-    "examples/structured_state_fixtures.py",
-    "examples/studio/r01_persistent_direct.json",
-    "examples/studio/r02_persistent_numerical.json",
-    "examples/studio/r03_persistent_synthetic_evidence.json",
-    "examples/studio/r04_persistent_clarification.json",
-    "examples/studio/r04a_clarification_response_template.json",
-    "examples/studio/r05_persistent_proposal_approval.json",
-    "examples/studio/r06_persistent_resource_approval.json",
-    "examples/studio/r06a_persistent_hard_limit.json",
-    "examples/studio/r07_persistent_continuation.json",
-    "examples/studio/r08_persistent_resource_after_unit.json",
-    "examples/studio/research_dependencies.py",
-    "examples/studio/s01_direct_answer.json",
-    "examples/studio/s02_single_tool.json",
-    "examples/studio/s03_dependent_tool.json",
-    "examples/studio/s04_filtered_reasoning_history.json",
-    "langgraph.json",
-    "pyproject.toml",
-    "src/aion/__init__.py",
-    "src/aion/agent.py",
-    "src/aion/budgets.py",
-    "src/aion/claim_generation.py",
-    "src/aion/classification.py",
-    "src/aion/comparative_benchmark.py",
-    "src/aion/comparative_harness.py",
-    "src/aion/comparative_results_analysis.py",
-    "src/aion/config.py",
-    "src/aion/context.py",
-    "src/aion/evaluation/__init__.py",
-    "src/aion/evaluation/autonomous.py",
-    "src/aion/evaluation/budget.py",
-    "src/aion/evaluation/contracts.py",
-    "src/aion/evaluation/evaluators.py",
-    "src/aion/evaluation/historical.py",
-    "src/aion/evaluation/production_adapters.py",
-    "src/aion/evaluation/runner.py",
-    "src/aion/evidence.py",
-    "src/aion/evidence_agent.py",
-    "src/aion/evidence_ledger.py",
-    "src/aion/gap_driven_research.py",
-    "src/aion/graph_agent.py",
-    "src/aion/graphs.py",
-    "src/aion/iterative_investigation.py",
-    "src/aion/models.py",
-    "src/aion/observability/__init__.py",
-    "src/aion/observability/configuration.py",
-    "src/aion/observability/contracts.py",
-    "src/aion/observability/metadata.py",
-    "src/aion/observability/metrics.py",
-    "src/aion/observability/projection.py",
-    "src/aion/observability/runtime.py",
-    "src/aion/observability/serialization.py",
-    "src/aion/observability/timing.py",
-    "src/aion/operation_recovery.py",
-    "src/aion/plan_compilation.py",
-    "src/aion/plan_executor.py",
-    "src/aion/planned_research.py",
-    "src/aion/planning.py",
-    "src/aion/procedural_verification.py",
-    "src/aion/production_research.py",
-    "src/aion/progressive_research.py",
-    "src/aion/research.py",
-    "src/aion/research_agent.py",
-    "src/aion/research_assessment.py",
-    "src/aion/research_plans.py",
-    "src/aion/research_run.py",
-    "src/aion/research_session_graph.py",
-    "src/aion/retrieval/__init__.py",
-    "src/aion/retrieval/document_extraction.py",
-    "src/aion/retrieval/document_fetch.py",
-    "src/aion/retrieval/document_inspection.py",
-    "src/aion/retrieval/documents.py",
-    "src/aion/retrieval/errors.py",
-    "src/aion/retrieval/http.py",
-    "src/aion/retrieval/inspection.py",
-    "src/aion/retrieval/inspection_tools.py",
-    "src/aion/retrieval/inspectors.py",
-    "src/aion/retrieval/openalex.py",
-    "src/aion/retrieval/protocols.py",
-    "src/aion/retrieval/schemas.py",
-    "src/aion/retrieval/tools.py",
-    "src/aion/retrieval/wikipedia.py",
-    "src/aion/retrieval/workspace.py",
-    "src/aion/schemas.py",
-    "src/aion/session_manager.py",
-    "src/aion/sessions.py",
-    "src/aion/studio.py",
-    "src/aion/synthesis.py",
-    "src/aion/tool_execution.py",
-    "src/aion/tools.py",
-    "src/aion/verification.py",
-    "tests/test_agent.py",
-    "tests/test_agent_consolidation.py",
-    "tests/test_autonomous_numerical_integration.py",
-    "tests/test_checkpoint_inspection.py",
-    "tests/test_checkpointing_fundamentals.py",
-    "tests/test_claim_generation.py",
-    "tests/test_comparative_harness.py",
-    "tests/test_completed_action_tracking.py",
-    "tests/test_conditional_human_intervention.py",
-    "tests/test_config.py",
-    "tests/test_context.py",
-    "tests/test_controlled_node_failure.py",
-    "tests/test_document_extraction.py",
-    "tests/test_duplicate_operation_prevention.py",
-    "tests/test_durable_interrupt_restoration.py",
-    "tests/test_durable_thread_isolation.py",
-    "tests/test_dynamic_interrupts.py",
-    "tests/test_evidence.py",
-    "tests/test_evidence_agent.py",
-    "tests/test_evidence_ledger.py",
-    "tests/test_execution_event_contracts.py",
-    "tests/test_experiment_budget.py",
-    "tests/test_framework_execution_tracing.py",
-    "tests/test_gap_driven_research.py",
-    "tests/test_graph_agent.py",
-    "tests/test_graphs.py",
-    "tests/test_human_in_the_loop_research.py",
-    "tests/test_integrated_metric_consistency.py",
-    "tests/test_integrated_operation_recovery_evaluation.py",
-    "tests/test_iterative_investigation.py",
-    "tests/test_langsmith_tracing_fundamentals.py",
-    "tests/test_latency_and_execution_breakdown.py",
-    "tests/test_missing_information_clarification.py",
-    "tests/test_models.py",
-    "tests/test_optional_observability.py",
-    "tests/test_persisted_execution_recovery.py",
-    "tests/test_persistent_architecture_evaluation.py",
-    "tests/test_persistent_reducer_behaviour.py",
-    "tests/test_persistent_research_graph.py",
-    "tests/test_persistent_research_state.py",
-    "tests/test_pipelines.py",
-    "tests/test_plan_executor.py",
-    "tests/test_planned_research.py",
-    "tests/test_planning.py",
-    "tests/test_process_restart_persistence.py",
-    "tests/test_production_architecture_evaluation.py",
-    "tests/test_production_execution_traces.py",
-    "tests/test_production_research.py",
-    "tests/test_progressive_research.py",
-    "tests/test_reproducible_evaluation_runner.py",
-    "tests/test_research.py",
-    "tests/test_research_agent.py",
-    "tests/test_research_assessment.py",
-    "tests/test_research_metadata_tracing.py",
-    "tests/test_research_operation_recovery.py",
-    "tests/test_research_plan_approval.py",
-    "tests/test_research_plans.py",
-    "tests/test_research_run.py",
-    "tests/test_research_session_interface.py",
-    "tests/test_research_session_isolation_evaluation.py",
-    "tests/test_resource_aware_approval.py",
-    "tests/test_resumable_research_investigation.py",
-    "tests/test_retrieval.py",
-    "tests/test_retrieval_tools.py",
-    "tests/test_schemas.py",
-    "tests/test_sequential_interrupts.py",
-    "tests/test_source_inspection_agent.py",
-    "tests/test_source_inspectors.py",
-    "tests/test_source_resolution.py",
-    "tests/test_sqlite_checkpointing.py",
-    "tests/test_structured_resume_input.py",
-    "tests/test_structured_state_serialization.py",
-    "tests/test_studio.py",
-    "tests/test_studio_intervention.py",
-    "tests/test_studio_persistent_research.py",
-    "tests/test_synthesis.py",
-    "tests/test_synthesis_model.py",
-    "tests/test_thread_isolation.py",
-    "tests/test_tool_execution.py",
-    "tests/test_tools.py",
-    "tests/test_trace_continuation_and_recovery.py",
-    "tests/test_uncertain_external_execution.py",
-    "tests/test_unified_resource_summaries.py",
-    "tests/test_verification.py",
-    "tests/test_verified_research_workflow.py",
-    "uv.lock"
-  ],
-  "excluded_tracked_files": [
-    "README.md",
-    "docs/development/langgraph-studio.md",
-    "docs/experiments/AION-002-langchain-foundations.md",
-    "docs/experiments/AION-003-tool-calling-and-agent-foundations.md",
-    "docs/experiments/AION-004-langgraph-foundations.md",
-    "docs/experiments/AION-005-autonomous-graph-agent.md",
-    "docs/experiments/AION-006-experiment-42A-provider-investigation.md",
-    "docs/experiments/AION-006-experiment-42B-retrieval-infrastructure.md",
-    "docs/experiments/AION-006-experiment-42C-autonomous-retrieval.md",
-    "docs/experiments/AION-006-experiment-44A-source-resolution.md",
-    "docs/experiments/AION-006-experiment-44B-provider-native-inspection.md",
-    "docs/experiments/AION-006-experiment-44C-document-extraction.md",
-    "docs/experiments/AION-006-experiment-44D-autonomous-source-inspection.md",
-    "docs/experiments/AION-006-experiment-48A-evidence-contracts.md",
-    "docs/experiments/AION-006-experiment-48B-evidence-ledger.md",
-    "docs/experiments/AION-006-experiment-48C-structured-claim-generation.md",
-    "docs/experiments/AION-006-experiment-48D-autonomous-evidence-management.md",
-    "docs/experiments/AION-006-experiment-52A-executable-research-plans.md",
-    "docs/experiments/AION-006-experiment-52B-research-plan-executor.md",
-    "docs/experiments/AION-006-experiment-52C-production-plan-execution.md",
-    "docs/experiments/AION-006-experiment-52D-autonomous-planned-research.md",
-    "docs/experiments/AION-006-experiment-52E-plan-compilation-reliability.md",
-    "docs/experiments/AION-006-experiment-52F-model-capability-evaluation.md",
-    "docs/experiments/AION-006-experiment-52G-progressive-action-planning.md",
-    "docs/experiments/AION-006-experiment-52H-action-specific-execution.md",
-    "docs/experiments/AION-006-experiment-60A-research-assessment.md",
-    "docs/experiments/AION-006-experiment-60B-gap-driven-research.md",
-    "docs/experiments/AION-006-experiment-60C-iterative-investigation.md",
-    "docs/experiments/AION-006-experiment-60D-end-to-end-investigation.md",
-    "docs/experiments/AION-006-experiment-60D-frozen-evaluation.json",
-    "docs/experiments/AION-006-experiment-64A-synthesis-foundations.md",
-    "docs/experiments/AION-006-experiment-64B-evidence-grounded-synthesis.md",
-    "docs/experiments/AION-006-experiment-64C-integrated-research-workflow.md",
-    "docs/experiments/AION-006-experiment-64D-research-response-evaluation.md",
-    "docs/experiments/AION-006-experiment-68A-verification-foundations.md",
-    "docs/experiments/AION-006-experiment-68B-hybrid-verification.md",
-    "docs/experiments/AION-006-experiment-68C-procedural-verification.md",
-    "docs/experiments/AION-006-experiment-68D-verified-research-workflow.md",
-    "docs/experiments/AION-006-experiment-72A-comparative-benchmark-foundations.md",
-    "docs/experiments/AION-006-experiment-72B-comparative-architecture-harness.md",
-    "docs/experiments/AION-006-experiment-72C-R-corrective-continuation.md",
-    "docs/experiments/AION-006-experiment-72C-R2-final-continuation.md",
-    "docs/experiments/AION-006-experiment-72C-live-comparative-evaluation.md",
-    "docs/experiments/AION-006-experiment-72D-comparative-results-analysis.md",
-    "docs/experiments/AION-006-experiment-72D-v2-analysis-erratum.md",
-    "docs/experiments/AION-006-research-capabilities-final-report.md",
-    "docs/experiments/AION-007-checkpointing-and-persistent-execution.md",
-    "docs/experiments/AION-007-experiment-78A-checkpointing-fundamentals.md",
-    "docs/experiments/AION-007-experiment-78B-thread-isolation.md",
-    "docs/experiments/AION-007-experiment-78C-checkpoint-inspection.md",
-    "docs/experiments/AION-007-experiment-78D-persistent-reducer-behaviour.md",
-    "docs/experiments/AION-007-experiment-79A-sqlite-checkpointing.md",
-    "docs/experiments/AION-007-experiment-79B-process-restart-persistence.md",
-    "docs/experiments/AION-007-experiment-79C-durable-thread-isolation.md",
-    "docs/experiments/AION-007-experiment-79D-structured-state-serialization.md",
-    "docs/experiments/AION-007-experiment-80A-dynamic-interrupts.md",
-    "docs/experiments/AION-007-experiment-80B-structured-resume-input.md",
-    "docs/experiments/AION-007-experiment-80C-sequential-interrupts.md",
-    "docs/experiments/AION-007-experiment-80D-durable-interrupt-restoration.md",
-    "docs/experiments/AION-007-experiment-81A-research-plan-approval.md",
-    "docs/experiments/AION-007-experiment-81B-missing-information-clarification.md",
-    "docs/experiments/AION-007-experiment-81C-resource-aware-approval.md",
-    "docs/experiments/AION-007-experiment-81D-conditional-human-intervention.md",
-    "docs/experiments/AION-007-experiment-82A-controlled-node-failure.md",
-    "docs/experiments/AION-007-experiment-82B-persisted-execution-recovery.md",
-    "docs/experiments/AION-007-experiment-82C-completed-action-tracking.md",
-    "docs/experiments/AION-007-experiment-82D-duplicate-operation-prevention.md",
-    "docs/experiments/AION-007-experiment-82E-uncertain-external-execution.md",
-    "docs/experiments/AION-007-experiment-83A-persistent-research-state.md",
-    "docs/experiments/AION-007-experiment-83B-persistent-research-graph.md",
-    "docs/experiments/AION-007-experiment-83C-resumable-research-investigation.md",
-    "docs/experiments/AION-007-experiment-83D-human-in-the-loop-research.md",
-    "docs/experiments/AION-007-experiment-83E-research-operation-recovery.md",
-    "docs/experiments/AION-007-experiment-83F-research-session-interface.md",
-    "docs/experiments/AION-007-experiment-84A-persistent-research-studio.md",
-    "docs/experiments/AION-007-experiment-84B-studio-human-intervention.md",
-    "docs/experiments/AION-007-experiment-84C-integrated-operation-recovery-evaluation.md",
-    "docs/experiments/AION-007-experiment-84D-session-isolation-and-restoration.md",
-    "docs/experiments/AION-007-experiment-84E-persistent-architecture-evaluation.md",
-    "docs/experiments/AION-007-independent-review-corrections.md",
-    "docs/experiments/AION-008-experiment-110A-observability-inventory.md",
-    "docs/experiments/AION-008-experiment-110B-execution-event-contracts.md",
-    "docs/experiments/AION-008-experiment-110C-production-execution-traces.md",
-    "docs/experiments/AION-008-experiment-110D-trace-continuation-and-recovery.md",
-    "docs/experiments/AION-008-experiment-111A-unified-resource-summaries.md",
-    "docs/experiments/AION-008-experiment-111B-latency-and-execution-breakdown.md",
-    "docs/experiments/AION-008-experiment-111CD-integrated-metric-consistency.md",
-    "docs/experiments/AION-008-experiment-112A-langsmith-tracing-fundamentals.md",
-    "docs/experiments/AION-008-experiment-112B-framework-execution-tracing.md",
-    "docs/experiments/AION-008-experiment-112C-research-metadata-integration.md",
-    "docs/experiments/AION-008-experiment-112D-optional-observability.md",
-    "docs/experiments/AION-008-experiment-113A-evaluation-inventory.md",
-    "docs/experiments/AION-008-experiment-113B-reusable-benchmark-contracts.md",
-    "docs/experiments/AION-008-experiment-113C-reusable-evaluators.md",
-    "docs/experiments/AION-008-experiment-113D-reproducible-evaluation-runner.md",
-    "docs/experiments/AION-008-experiment-114A-historical-benchmark-compatibility.md",
-    "docs/experiments/AION-008-experiment-114B-production-architecture-evaluation.md",
-    "docs/experiments/AION-008-experiment-114C-R-preflight-corrections.md",
-    "docs/experiments/AION-008-experiment-114C-S-supplementary-execution.md",
-    "docs/experiments/AION-008-experiment-114C-S-supplementary-preparation.md",
-    "docs/experiments/AION-008-experiment-114C-controlled-live-comparison.md",
-    "docs/experiments/AION-008-experiment-114D-comparative-scientific-report.md",
-    "docs/experiments/AION-008-experiment-114D-erratum.md",
-    "docs/experiments/AION-008-observability-and-evaluation.md",
-    "docs/experiments/AION-008-public-release-inventory.md",
-    "docs/experiments/AION-008F1-independent-review-guide.md",
-    "docs/experiments/AION-008F3-independent-review-corrections.md",
-    "docs/experiments/notes/aion-72a-summary-checksum-discrepancy.md",
-    "docs/experiments/results/AION-003-experiment-23-results.jsonl",
-    "docs/experiments/results/AION-005-experiment-36-results.jsonl",
-    "docs/experiments/results/AION-005-experiment-37a-results.jsonl",
-    "docs/experiments/results/AION-005-experiment-37b-results.jsonl",
-    "docs/experiments/results/AION-005-experiment-39-results.jsonl",
-    "docs/experiments/results/AION-005-experiment-40-results.jsonl",
-    "docs/experiments/results/AION-005-experiment-41a-results.jsonl",
-    "docs/experiments/results/AION-005-experiment-41b-results.jsonl",
-    "docs/experiments/results/AION-005-experiment-41c-captures.jsonl",
-    "docs/experiments/results/AION-005-experiment-41c-results.jsonl",
-    "docs/experiments/results/aion-008f3-protected-artifacts-sha256.json",
-    "docs/experiments/results/aion-114c-live-20261223T023000Z/architecture_identity_map.json",
-    "docs/experiments/results/aion-114c-live-20261223T023000Z/evaluation.jsonl",
-    "docs/experiments/results/aion-114c-live-20261223T023000Z/manual_answer_review_packet.json",
-    "docs/experiments/results/aion-114c-live-20261223T023000Z/preliminary_summary.json",
-    "docs/experiments/results/aion-114c-live-20261223T023000Z/run_metadata.json",
-    "docs/experiments/results/aion-114c-supplement-20261223-prepared/proposed_run_config.json",
-    "docs/experiments/results/aion-114c-supplement-20261223T-live/architecture_identity_map.json",
-    "docs/experiments/results/aion-114c-supplement-20261223T-live/budget_admissions.jsonl",
-    "docs/experiments/results/aion-114c-supplement-20261223T-live/evaluation_records.jsonl",
-    "docs/experiments/results/aion-114c-supplement-20261223T-live/evaluation_runner.jsonl",
-    "docs/experiments/results/aion-114c-supplement-20261223T-live/execution_journal.jsonl",
-    "docs/experiments/results/aion-114c-supplement-20261223T-live/manual_answer_review_packet.json",
-    "docs/experiments/results/aion-114c-supplement-20261223T-live/paired_verification.jsonl",
-    "docs/experiments/results/aion-114c-supplement-20261223T-live/preliminary_summary.json",
-    "docs/experiments/results/aion-114c-supplement-20261223T-live/run_manifest.json",
-    "docs/experiments/results/aion-114c-supplement-20261223T-live/run_metadata.json",
-    "docs/experiments/results/aion-114d-analysis-20261223/case_validity_and_coverage.json",
-    "docs/experiments/results/aion-114d-analysis-20261223/manual_assessments.jsonl",
-    "docs/experiments/results/aion-114d-analysis-20261223/research_question_matrix.json",
-    "docs/experiments/results/aion-114d-analysis-20261223/resource_reconciliation.json",
-    "docs/experiments/results/aion-64b-frozen-evaluation.json",
-    "docs/experiments/results/aion-64b-live-20261218-metadata.json",
-    "docs/experiments/results/aion-64b-live-20261218.jsonl",
-    "docs/experiments/results/aion-64c-frozen-live-evaluation.json",
-    "docs/experiments/results/aion-64c-live-20261218-metadata.json",
-    "docs/experiments/results/aion-64c-live-20261218.jsonl",
-    "docs/experiments/results/aion-64d-evaluation-20261218.jsonl",
-    "docs/experiments/results/aion-64d-frozen-evaluation.json",
-    "docs/experiments/results/aion-64d-live-20261218-metadata.json",
-    "docs/experiments/results/aion-64d-live-20261218.jsonl",
-    "docs/experiments/results/aion-64d-offline-20261218.jsonl",
-    "docs/experiments/results/aion-64d-semantic-review-20261218.jsonl",
-    "docs/experiments/results/aion-68a-frozen-evaluation.json",
-    "docs/experiments/results/aion-68a-live-20261218-metadata.json",
-    "docs/experiments/results/aion-68a-live-20261218.jsonl",
-    "docs/experiments/results/aion-68a-offline-20261218.jsonl",
-    "docs/experiments/results/aion-68b-frozen-evaluation.json",
-    "docs/experiments/results/aion-68b-live-20261219-metadata.json",
-    "docs/experiments/results/aion-68b-live-20261219.jsonl",
-    "docs/experiments/results/aion-68b-offline-20261219.jsonl",
-    "docs/experiments/results/aion-68c-frozen-evaluation.json",
-    "docs/experiments/results/aion-68c-historical-20261219.jsonl",
-    "docs/experiments/results/aion-68c-offline-20261219.jsonl",
-    "docs/experiments/results/aion-68d-frozen-evaluation.json",
-    "docs/experiments/results/aion-68d-live-20261219-metadata.json",
-    "docs/experiments/results/aion-68d-live-20261219.jsonl",
-    "docs/experiments/results/aion-68d-live-evaluation-20261219.jsonl",
-    "docs/experiments/results/aion-68d-offline-20261219.jsonl",
-    "docs/experiments/results/aion-72a-benchmark-summary.json",
-    "docs/experiments/results/aion-72a-benchmark-v1.json",
-    "docs/experiments/results/aion-72b-evaluator-references-v1.json",
-    "docs/experiments/results/aion-72b-offline-executions.jsonl",
-    "docs/experiments/results/aion-72b-offline-manifest.json",
-    "docs/experiments/results/aion-72c-live-20261219-availability.json",
-    "docs/experiments/results/aion-72c-live-20261219-evaluation.jsonl",
-    "docs/experiments/results/aion-72c-live-20261219-manifest.json",
-    "docs/experiments/results/aion-72c-live-20261219-paired-d.jsonl",
-    "docs/experiments/results/aion-72c-live-20261219-preflight-superseded-manifest-v2.json",
-    "docs/experiments/results/aion-72c-live-20261219-preflight-superseded-manifest.json",
-    "docs/experiments/results/aion-72c-live-20261219-primary.jsonl",
-    "docs/experiments/results/aion-72c-live-20261219-resources.json",
-    "docs/experiments/results/aion-72c-live-20261219-review-ready.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r-availability.json",
-    "docs/experiments/results/aion-72c-live-20261220-r-combined-availability.json",
-    "docs/experiments/results/aion-72c-live-20261220-r-combined-review-ready.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r-evaluation.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r-events.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r-manifest.json",
-    "docs/experiments/results/aion-72c-live-20261220-r-paired-d.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r-primary.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r-reconciled-evaluation.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r-reconciled-resources.json",
-    "docs/experiments/results/aion-72c-live-20261220-r-resources.json",
-    "docs/experiments/results/aion-72c-live-20261220-r-review-ready.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r2-availability.json",
-    "docs/experiments/results/aion-72c-live-20261220-r2-combined-availability.json",
-    "docs/experiments/results/aion-72c-live-20261220-r2-combined-deterministic-evaluation.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r2-combined-resources.json",
-    "docs/experiments/results/aion-72c-live-20261220-r2-combined-review-ready.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r2-deterministic-evaluation.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r2-evaluation.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r2-events.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r2-manifest.json",
-    "docs/experiments/results/aion-72c-live-20261220-r2-paired-d.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r2-preflight-manifest.json",
-    "docs/experiments/results/aion-72c-live-20261220-r2-primary.jsonl",
-    "docs/experiments/results/aion-72c-live-20261220-r2-resources.json",
-    "docs/experiments/results/aion-72c-live-20261220-r2-review-ready.jsonl",
-    "docs/experiments/results/aion-72c-r-20261219-corrected-d-rederivations.jsonl",
-    "docs/experiments/results/aion-72c-r-20261220-r-combined-availability.json",
-    "docs/experiments/results/aion-72c-r-20261220-r-combined-resources.json",
-    "docs/experiments/results/aion-72c-r-20261220-r-combined-review-ready.jsonl",
-    "docs/experiments/results/aion-72d-v2/architecture-quality-v2.json",
-    "docs/experiments/results/aion-72d-v2/artifact-checksums-v2.json",
-    "docs/experiments/results/aion-72d-v2/category-summary-v2.json",
-    "docs/experiments/results/aion-72d-v2/matched-subsets-v2.json",
-    "docs/experiments/results/aion-72d-v2/paired-cd-v2.json",
-    "docs/experiments/results/aion-72d-v2/resource-invocation-ledger-v2-reviewed.jsonl",
-    "docs/experiments/results/aion-72d-v2/resource-invocation-ledger-v2.jsonl",
-    "docs/experiments/results/aion-72d-v2/reviewed-outcomes-v2.jsonl",
-    "docs/experiments/results/aion-72d-v2/summary-v2.json",
-    "docs/experiments/results/aion-72d/architecture-quality-v1.json",
-    "docs/experiments/results/aion-72d/available-review-targets-v1.jsonl",
-    "docs/experiments/results/aion-72d/category-summary-v1.json",
-    "docs/experiments/results/aion-72d/comparative-summary-v1.json",
-    "docs/experiments/results/aion-72d/corrected-procedural-evaluation-v1.jsonl",
-    "docs/experiments/results/aion-72d/deterministic-evaluation-reconciliation-v1.json",
-    "docs/experiments/results/aion-72d/failure-taxonomy-v1.json",
-    "docs/experiments/results/aion-72d/historical-artifact-checksums-v1.json",
-    "docs/experiments/results/aion-72d/hypothesis-assessment-v1.json",
-    "docs/experiments/results/aion-72d/matched-resource-comparison-v1.json",
-    "docs/experiments/results/aion-72d/matched-subsets-v1.json",
-    "docs/experiments/results/aion-72d/paired-cd-v1.json",
-    "docs/experiments/results/aion-72d/procedural-summary-v1.json",
-    "docs/experiments/results/aion-72d/reconciled-execution-index-v1.jsonl",
-    "docs/experiments/results/aion-72d/research-question-assessment-v1.json",
-    "docs/experiments/results/aion-72d/resource-comparison-v1.json",
-    "docs/experiments/results/aion-72d/reviewed-outcomes-v1.jsonl",
-    "docs/reviews/AION-006I-B-independent-review.txt",
-    "docs/reviews/AION-006I-C1-correction-resolution.md",
-    "docs/reviews/AION-006I-C3-correction-resolution.md",
-    "docs/reviews/AION-006I-claude-code-review-inventory.md",
-    "examples/01_model_invocation.py",
-    "examples/02_reasoning_experiment.py",
-    "examples/03_model_factory.py",
-    "examples/04_prompt_templates.py",
-    "examples/05_lcel_pipeline.py",
-    "examples/06_structured_output.py",
-    "examples/07_classification_evaluation.py",
-    "examples/08_research_planner.py",
-    "examples/09_execution_strategies.py",
-    "examples/10_parallel_pipeline.py",
-    "examples/110_execution_event_contracts.py",
-    "examples/114_latency_and_execution_breakdown.py",
-    "examples/11_llm_concurrency.py",
-    "examples/120_reusable_benchmark_contracts.py",
-    "examples/121_reusable_evaluators.py",
-    "examples/123_historical_benchmark_compatibility.py",
-    "examples/124_production_architecture_evaluation.py",
-    "examples/125_live_comparison_readiness.py",
-    "examples/12_streaming.py",
-    "examples/13_tool_definitions.py",
-    "examples/14_tool_binding.py",
-    "examples/15_tool_execution.py",
-    "examples/16_end_to_end_tool_calling.py",
-    "examples/17_tool_error_handling.py",
-    "examples/18_multiple_tool_calls.py",
-    "examples/19_agent_loop.py",
-    "examples/20_error_recovery.py",
-    "examples/21_agent_diagnostics.py",
-    "examples/22_context_optimisation.py",
-    "examples/23_agent_evaluation.py",
-    "examples/24_first_state_graph.py",
-    "examples/25_state_updates.py",
-    "examples/26_state_reducers.py",
-    "examples/27_message_reducers.py",
-    "examples/28_conditional_routing.py",
-    "examples/29_llm_conditional_routing.py",
-    "examples/30_cyclic_graph.py",
-    "examples/31_recursion_limits.py",
-    "examples/32_graph_streaming.py",
-    "examples/34_agent_state.py",
-    "examples/35_model_routing.py",
-    "examples/36_graph_agent_execution.py",
-    "examples/37_agent_reliability.py",
-    "examples/38_live_agent_recovery.py",
-    "examples/39_graph_reasoning_context_evaluation.py",
-    "examples/40_agent_streaming.py",
-    "examples/41a_agent_architecture_deterministic.py",
-    "examples/41b_agent_architecture_live.py",
-    "examples/41c_agent_architecture_live_recovery.py",
-    "examples/42_retrieval_providers.py",
-    "examples/43_autonomous_retrieval.py",
-    "examples/44_source_resolution.py",
-    "examples/45_source_inspection.py",
-    "examples/46_document_extraction.py",
-    "examples/47_autonomous_source_inspection.py",
-    "examples/48_evidence_contracts.py",
-    "examples/49_evidence_ledger.py",
-    "examples/50_claim_generation.py",
-    "examples/51_autonomous_evidence_management.py",
-    "examples/52_executable_research_plans.py",
-    "examples/53_research_plan_executor.py",
-    "examples/54_production_plan_execution.py",
-    "examples/55_autonomous_planned_research.py",
-    "examples/56_plan_compilation_reliability.py",
-    "examples/57_model_capability_evaluation.py",
-    "examples/58_progressive_action_planning.py",
-    "examples/59_action_specific_execution.py",
-    "examples/60_research_assessment.py",
-    "examples/61_gap_driven_research.py",
-    "examples/62_iterative_investigation.py",
-    "examples/63_end_to_end_investigation.py",
-    "examples/65_evidence_grounded_synthesis.py",
-    "examples/66_integrated_research_workflow.py",
-    "examples/67_research_response_evaluation.py",
-    "examples/68_claim_decomposition.py",
-    "examples/69_hybrid_verification.py",
-    "examples/70_procedural_verification.py",
-    "examples/71_verified_research_workflow.py",
-    "examples/72_comparative_benchmark_foundations.py",
-    "examples/73_comparative_architecture_harness.py",
-    "examples/74_live_comparative_evaluation.py",
-    "examples/75_72c_corrective_continuation.py",
-    "examples/75_comparative_results_analysis.py",
-    "examples/76_72c_final_continuation.py",
-    "examples/77_comparative_results_analysis_v2.py",
-    "examples/agent_architecture_evaluation.py",
-    "tests/test_comparative_benchmark.py",
-    "tests/test_comparative_results_analysis.py",
-    "tests/test_experiment_41_collector.py",
-    "tests/test_historical_benchmark_compatibility.py",
-    "tests/test_hybrid_verification.py",
-    "tests/test_live_timeout_detection.py",
-    "tests/test_procedural_verification.py",
-    "tests/test_reusable_benchmark_contracts.py",
-    "tests/test_reusable_evaluators.py"
-  ],
-  "transformed_files": [
-    ".github/workflows/ci.yml",
-    ".gitignore",
-    "LICENSE",
-    "README.md",
-    "docs/architecture.md",
-    "docs/architecture/ADR-006-research-execution-strategy.md",
-    "docs/architecture/ADR-007-persistent-research-sessions.md",
-    "docs/architecture/persistent-research-sessions.md",
-    "docs/development.md",
-    "docs/development/langgraph-studio.md",
-    "docs/examples.md",
-    "docs/quickstart.md",
-    "docs/release-notes-v0.1.0.md",
-    "docs/research-results.md",
-    "docs/third-party-licenses.md",
-    "examples/71_verified_research_workflow.py",
-    "pyproject.toml",
-    "src/aion/retrieval/http.py",
-    "tests/fixtures/public-evaluation-v1.json",
-    "tests/test_comparative_harness.py",
-    "tests/test_production_architecture_evaluation.py",
-    "tests/test_public_evaluation_fixture.py",
-    "tests/test_reproducible_evaluation_runner.py",
-    "tests/test_studio_intervention.py",
-    "tests/test_verified_research_workflow.py"
-  ],
-  "public_only_files": [
-    ".github/workflows/ci.yml",
-    "LICENSE",
-    "README.md",
-    "docs/architecture.md",
-    "docs/development.md",
-    "docs/development/langgraph-studio.md",
-    "docs/examples.md",
-    "docs/quickstart.md",
-    "docs/release-notes-v0.1.0.md",
-    "docs/research-results.md",
-    "docs/third-party-licenses.md",
-    "examples/122_reproducible_evaluation_runner.py",
-    "tests/fixtures/public-evaluation-v1.json",
-    "tests/test_public_evaluation_fixture.py"
-  ],
-  "export_inventory_file": "PUBLIC-EXPORT-INVENTORY.json"
+  ]
 }

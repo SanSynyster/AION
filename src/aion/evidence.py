@@ -22,7 +22,7 @@ from pydantic import (
     model_validator,
 )
 
-from aion.retrieval.documents import ContentSection, InspectedSource
+from aion.retrieval.documents import ContentSection, InspectedSource, SourceReference
 
 NonEmpty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Fingerprint = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
@@ -40,6 +40,11 @@ def source_identifier(source: InspectedSource) -> str:
 
 def _content_version(source: InspectedSource, section: ContentSection):
     section_hash = content_sha256(section.text)
+    if source.canonical_revision_id:
+        return (
+            f"canonical-revision:{source.canonical_revision_id}",
+            "canonical_revision",
+        )
     if source.revision_id:
         return f"revision:{source.revision_id}", "provider_revision"
     location_version = next(
@@ -72,11 +77,19 @@ class PassageReference(BaseModel):
     source_id: NonEmpty
     section_id: NonEmpty
     section_type: Literal[
-        "search_snippet", "abstract", "description", "article_section", "document_text"
+        "search_snippet",
+        "abstract",
+        "description",
+        "article_section",
+        "document_text",
+        "hotpotqa_candidate_sentence",
     ]
     content_version_id: NonEmpty
     content_version_kind: Literal[
-        "provider_revision", "reported_document_version", "section_content_sha256"
+        "provider_revision",
+        "reported_document_version",
+        "section_content_sha256",
+        "canonical_revision",
     ]
     source_location_url: NonEmpty | None = None
     page_number: StrictInt | None = Field(default=None, ge=1)
@@ -114,6 +127,8 @@ class EvidenceRecord(BaseModel):
     section_was_truncated: bool = False
     continuation_available: bool = False
     limitations: tuple[NonEmpty, ...] = ()
+    source_metadata_snapshot_id: NonEmpty | None = None
+    source_metadata: SourceReference | None = None
 
     @field_validator("registered_at")
     @classmethod
@@ -155,7 +170,19 @@ class EvidenceRecord(BaseModel):
             and not self.presented_to_model
         ):
             raise ValueError("model_section_read must be marked presented_to_model")
+        if (
+            self.source_metadata is not None
+            and source_identifier_from_reference(self.source_metadata)
+            != self.passage.source_id
+        ):
+            raise ValueError(
+                "captured source metadata does not match passage source identity"
+            )
         return self
+
+
+def source_identifier_from_reference(source: SourceReference) -> str:
+    return f"{source.provider}:{source.provider_source_id}"
 
 
 class ResearchClaim(BaseModel):
@@ -280,6 +307,7 @@ def make_evidence_record(
     tool_call_id: str | None = None,
     registered_at: datetime | None = None,
     limitations: tuple[str, ...] = (),
+    source_metadata_snapshot_id: str | None = None,
 ) -> EvidenceRecord:
     """Construct evidence from a verified substring of existing source content."""
     reference = make_passage_reference(source, section, start_offset, end_offset)
@@ -304,6 +332,8 @@ def make_evidence_record(
         section_was_truncated=section.truncated,
         continuation_available=end_offset < len(section.text),
         limitations=limitations,
+        source_metadata_snapshot_id=source_metadata_snapshot_id,
+        source_metadata=source.source,
     )
 
 

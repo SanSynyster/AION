@@ -12,6 +12,7 @@ from pydantic import (
     FiniteFloat,
     StringConstraints,
     field_validator,
+    model_serializer,
     model_validator,
 )
 
@@ -101,9 +102,17 @@ class ExecutionEvent(BaseModel):
     start_time: datetime | None = None
     end_time: datetime | None = None
     duration_seconds: FiniteFloat | None = Field(default=None, ge=0)
+    attributes: dict[str, object] = Field(default_factory=dict)
     sequence: int | None = Field(default=None, ge=0)
     ordering_scope: NonEmpty | None = None
     resources: tuple[ResourceValue, ...] = ()
+
+    @model_serializer(mode="wrap")
+    def preserve_historical_event_shape(self, handler):
+        payload = handler(self)
+        if not self.attributes:
+            payload.pop("attributes", None)
+        return payload
 
     @field_validator("start_time", "end_time")
     @classmethod

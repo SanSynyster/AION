@@ -278,7 +278,10 @@ class SourceWorkspace:
                 entry.provenance.append(provenance)
                 # A successful search may enrich a seeded/source entry, but it
                 # cannot overwrite provider-inspected content.
-                if not entry.provider_inspected and entry.origin != "seeded":
+                if not entry.provider_inspected and entry.origin not in {
+                    "seeded",
+                    "canonical_corpus",
+                }:
                     entry.reference = reference
                     entry.inspected = inspected
                     entry.origin = "discovered"
@@ -301,6 +304,33 @@ class SourceWorkspace:
         entry.inspected = inspected
         entry.reference = inspected.source
         entry.provider_inspected = True
+
+    def register_canonical_source(
+        self, inspected: InspectedSource, *, provenance: dict[str, object]
+    ) -> str:
+        """Expose authenticated corpus source metadata to the synthesis workspace.
+
+        Corpus evidence can be registered without a preceding Phase 1 source
+        inspection. Keep that evidence resolvable by the existing synthesis
+        boundary while preserving any richer provider-inspected workspace entry.
+        """
+        key = self._key(inspected.source)
+        entry = self.entries.get(key)
+        if entry is None:
+            self.entries[key] = SourceWorkspaceEntry(
+                key=key,
+                reference=inspected.source,
+                origin="canonical_corpus",
+                provenance=[dict(provenance)],
+                inspected=inspected,
+            )
+        else:
+            entry.provenance.append(dict(provenance))
+            if not entry.provider_inspected:
+                entry.inspected = inspected
+                entry.reference = inspected.source
+                entry.origin = "canonical_corpus"
+        return key
 
     def find_section(
         self, entry: SourceWorkspaceEntry, section_id: str

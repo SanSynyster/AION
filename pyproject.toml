@@ -1,14 +1,18 @@
 [project]
 name = "aion"
-version = "0.1.0"
+version = "0.2.0"
+description = "A local-first research engine for persistent, evidence-backed investigation and reproducible evaluation."
+readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-description = "A modular AI research and intelligence platform built with LangChain and LangGraph."
-readme = "README.md"
-authors = [
-    { name = "Sahab Taali" }
-]
+authors = [{ name = "Sahab Taali" }]
 requires-python = ">=3.12"
+keywords = ["research", "retrieval", "evidence", "langgraph", "evaluation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+]
 dependencies = [
     "langchain-core==1.9.4",
     "langchain>=1.6.0",
@@ -19,6 +23,19 @@ dependencies = [
     "beautifulsoup4>=4.13,<5",
     "pypdf>=6.19,<8",
     "langgraph-checkpoint-sqlite>=3.2.0",
+    "numpy>=2.5.5",
+]
+
+[project.urls]
+Repository = "https://github.com/SanSynyster/AION"
+Documentation = "https://github.com/SanSynyster/AION/tree/main/docs"
+
+[project.optional-dependencies]
+rerank = [
+    "huggingface-hub>=2.4,<3",
+    "sentence-transformers>=5.1,<6",
+    "torch>=2.6,<3",
+    "transformers>=5.25,<5.26",
 ]
 
 [build-system]

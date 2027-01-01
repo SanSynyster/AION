@@ -11,7 +11,14 @@ from typing import Any
 from pydantic import BaseModel
 
 from aion.observability.contracts import ExecutionEvent, ExecutionTrace, ResourceValue
-from aion.plan_executor import PlanExecutionResult
+from aion.plan_executor import (
+    AdaptiveRetrievalOutput,
+    CanonicalIngestionOutput,
+    CorpusRetrievalCandidatesOutput,
+    PlanExecutionResult,
+    PreparedRetrievalResourcesOutput,
+    RegisteredRetrievalEvidenceOutput,
+)
 from aion.research_plans import ExecutableResearchPlan
 from aion.research_run import ResearchRunResult
 from aion.sessions import ResearchSession
@@ -150,6 +157,7 @@ def _event(
     uncertain: bool = False,
     server_execution_status: str | None = None,
     duration_ms: Any = None,
+    attributes: Mapping[str, object] | None = None,
     start_time: Any = None,
     end_time: Any = None,
     sequence: int | None = None,
@@ -188,6 +196,7 @@ def _event(
         duration_seconds=(float(duration_ms) / 1000)
         if isinstance(duration_ms, (int, float)) and not isinstance(duration_ms, bool)
         else None,
+        attributes=dict(attributes or {}),
         sequence=sequence,
         ordering_scope=ordering_scope,
         resources=tuple(resources),
@@ -740,6 +749,13 @@ def project_research_run(result: ResearchRunResult) -> ExecutionTrace:
                 domain_status=synth.status,
                 error_type=synth.error_type,
                 uncertain=uncertain,
+                attributes={
+                    "supplied_evidence_ids": list(synth.supplied_evidence_ids),
+                    "evidence_presentation_status": synth.evidence_presentation_status,
+                    "provider_receipt_status": synth.provider_receipt_status,
+                    "serialized_context_characters": synth.serialized_context_characters,
+                    "actual_model_invocations": synth.actual_model_invocations,
+                },
                 server_execution_status=(
                     "cancelled" if synth.server_cancellation_confirmed else "unknown"
                 )
@@ -866,8 +882,9 @@ def project_plan_execution(
     result: PlanExecutionResult,
     *,
     plan: ExecutableResearchPlan | None = None,
+    action_outputs: Mapping[str, Any] | None = None,
 ) -> ExecutionTrace:
-    """Project a nonpersistent executable-plan result and its actual steps."""
+    """Project a plan result and optional actual typed action outputs."""
     trace_id = result.run_id
     root_id = _event_id(trace_id, "plan", "PlanExecutionResult", result.plan_id)
     events = [
@@ -905,7 +922,94 @@ def project_plan_execution(
         )
     ]
     order = {step_id: index for index, step_id in enumerate(result.dispatch_order)}
+    reused_steps = {
+        item.step_id
+        for item in result.history
+        if item.event == "completed_result_reused" and item.step_id is not None
+    }
     for step in result.step_results:
+        output = (action_outputs or {}).get(step.step_id)
+        attributes: dict[str, object] = {
+            "physical_attempt_reused": step.step_id in reused_steps,
+            "resource_provenance": (
+                "recovered_historical"
+                if step.step_id in reused_steps
+                else "current_execution"
+            ),
+        }
+        if isinstance(output, CorpusRetrievalCandidatesOutput):
+            attributes = {
+                "requested_profile": output.requested_profile,
+                "effective_profile": output.effective_profile,
+                "effective_configuration_identity": output.effective_configuration_identity,
+                "effective_configuration": output.effective_configuration,
+                "canonical_state_identity": output.canonical_state_identity,
+                "collection_id": output.result.request.collection_id,
+                "retrieval_level": output.retrieval_level,
+                "index_identity": output.result.index_identity
+                if hasattr(output.result, "index_identity")
+                else None,
+            }
+        elif isinstance(output, AdaptiveRetrievalOutput):
+            attributes = {
+                "adaptive_request_id": output.adaptive_request_id,
+                "exact_input_id": output.exact_input_id,
+                "requirement_set_identity": output.requirement_set_identity,
+                "requirement_completeness": output.requirement_completeness,
+                "effective_configuration_identity": output.effective_configuration_identity,
+                "canonical_state_identity": output.canonical_state_identity,
+                "collection_id": output.collection_id,
+                "terminal_outcome": output.terminal_outcome,
+                "sufficiency_decision": output.sufficiency_decision,
+                "selected_context_evidence_ids": [
+                    span.canonical_evidence_id for span in output.selected_context_spans
+                ],
+            }
+        elif isinstance(output, CanonicalIngestionOutput):
+            attributes = {
+                "collection_id": output.collection_id,
+                "document_id": output.document_id,
+                "revision_id": output.revision_id,
+                "metadata_snapshot_id": output.metadata_snapshot_id,
+                "content_availability": output.content_availability,
+                "chunking_configuration_id": output.chunking_configuration_id,
+            }
+        elif isinstance(output, PreparedRetrievalResourcesOutput):
+            attributes = {
+                "collection_id": output.collection_id,
+                "retrieval_mode": output.retrieval_mode,
+                "chunking_configuration_id": output.chunking_configuration_id,
+                "lexical_configuration_id": output.lexical_configuration_id,
+                "lexical_index_identity": output.lexical_index_identity,
+                "dense_configuration_id": output.dense_configuration_id,
+                "dense_index_identity": output.dense_index_identity,
+                "lexical_index_reused": output.lexical_index_reused,
+                "dense_index_reused": output.dense_index_reused,
+            }
+        elif isinstance(output, RegisteredRetrievalEvidenceOutput):
+            attributes = {
+                "registered_evidence_ids": list(output.evidence_ids),
+                "source_references": [
+                    {
+                        "document_id": item.document_id,
+                        "revision_id": item.revision_id,
+                        "section_id": item.section_id,
+                        "start_offset": item.start_offset,
+                        "end_offset": item.end_offset,
+                        "evidence_id": item.evidence_id,
+                    }
+                    for item in output.acquisitions
+                ],
+            }
+        attributes = {
+            "physical_attempt_reused": step.step_id in reused_steps,
+            "resource_provenance": (
+                "recovered_historical"
+                if step.step_id in reused_steps
+                else "current_execution"
+            ),
+            **attributes,
+        }
         dependencies = (
             plan.dependencies_of(step.step_id)
             if plan is not None and plan.plan_id == result.plan_id
@@ -926,6 +1030,7 @@ def project_plan_execution(
                 execution_id=step.run_id or result.run_id,
                 domain_status=step.status,
                 error_category=step.failure_category,
+                attributes=attributes,
                 duration_ms=step.resources.elapsed_ms,
                 sequence=order.get(step.step_id),
                 ordering_scope=f"plan:{result.plan_id}:dispatch_order"
@@ -944,6 +1049,65 @@ def project_plan_execution(
                     ),
                     _resource("input_tokens", step.resources.input_tokens, "tokens"),
                     _resource("output_tokens", step.resources.output_tokens, "tokens"),
+                    _resource(
+                        "retrieval_streams", step.resources.retrieval_streams, "streams"
+                    ),
+                    _resource(
+                        "backend_retrieval_operations",
+                        step.resources.backend_retrieval_operations,
+                        "operations",
+                    ),
+                    _resource(
+                        "query_embedding_operations",
+                        step.resources.query_embedding_operations,
+                        "operations",
+                    ),
+                    _resource(
+                        "requested_candidate_occurrences",
+                        step.resources.requested_candidate_occurrences,
+                        "candidates",
+                        basis="supplied",
+                    ),
+                    _resource(
+                        "returned_candidate_occurrences",
+                        step.resources.returned_candidate_occurrences,
+                        "candidates",
+                    ),
+                    _resource(
+                        "unique_canonical_candidates",
+                        step.resources.unique_canonical_candidates,
+                        "candidates",
+                    ),
+                    _resource(
+                        "observed_reranking_pairs",
+                        step.resources.observed_reranking_pairs,
+                        "pairs",
+                    ),
+                    _resource(
+                        "reranker_invocations",
+                        step.resources.reranker_invocations,
+                        "calls",
+                    ),
+                    _resource(
+                        "document_embedding_provider_invocations",
+                        step.resources.document_embedding_provider_invocations,
+                        "calls",
+                    ),
+                    _resource(
+                        "reused_cached_embeddings",
+                        step.resources.reused_cached_embeddings,
+                        "vectors",
+                    ),
+                    _resource(
+                        "serialized_context_characters",
+                        step.resources.serialized_context_characters,
+                        "characters",
+                    ),
+                    _resource(
+                        "evidence_records_registered",
+                        step.resources.evidence_records_registered,
+                        "records",
+                    ),
                 ),
             )
         )
@@ -1279,6 +1443,13 @@ def project_research_session(
                 )
                 if uncertain or synthesis.server_cancellation_confirmed
                 else None,
+                attributes={
+                    "supplied_evidence_ids": list(synthesis.supplied_evidence_ids),
+                    "evidence_presentation_status": synthesis.evidence_presentation_status,
+                    "provider_receipt_status": synthesis.provider_receipt_status,
+                    "serialized_context_characters": synthesis.serialized_context_characters,
+                    "actual_model_invocations": synthesis.actual_model_invocations,
+                },
                 resources=(
                     _resource("input_tokens", synthesis.input_tokens, "tokens"),
                     _resource("output_tokens", synthesis.output_tokens, "tokens"),

@@ -2,129 +2,176 @@
 
 ## Project license
 
-Original AION material is licensed under Apache-2.0 as declared in the public `pyproject.toml` and the root `LICENSE`. This applies only to material the project owner has the right to license. It does not relicense dependencies, external research content, benchmark material or other third-party works. The package does not bundle dependency source trees, wheels, model weights or an environment.
+AION is licensed under Apache-2.0 for material the project owner may license. This does not relicense dependencies, datasets, retrieved source content, or model weights. AION does not bundle dependency source trees, wheels, or model weights. See the root `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
-## Locked dependency inventory
+## Complete v0.2.0 lockfile package inventory
 
-The public `uv.lock` contains 104 package records: AION itself plus 103 external packages. At this validation, exact-version installed distribution metadata was available for AION and 100 external packages; 96 of those external records exposed a license identifier/expression directly. Four installed external packages had no identifier in METADATA, so their exact installed wheel license files were inspected. Three locked third-party entries were not installed on this macOS/Python environment and were checked using the exact locked-version PyPI wheel metadata and license files. License labels below are source metadata or documented expressions; they are not legal conclusions about compatibility.
+The committed `uv.lock` contains 153 exact package records, including AION and optional development, Studio, and reranking dependencies. The table lists every name/version. License labels are exact-version upstream metadata when available; the prior exact-lock inventory supplies reviewed labels for unchanged records. “Inspect exact artifact” means the release metadata did not provide a concise license identifier, not that the package has no license. The inventory records metadata and is not a legal compatibility opinion. AION does not redistribute dependency artifacts.
 
-| Package | Locked version | Dependency role | License metadata / expression | Evidence |
-|---|---:|---|---|
-| `aion` | `0.1.0` | project | Apache-2.0 | Project `pyproject.toml` metadata; not a third-party dependency. |
-| `aiosqlite` | `0.22.1` | transitive: runtime | MIT | Exact installed wheel license file; PyPI 0.22.1 metadata classifier. |
-| `annotated-types` | `0.8.0` | transitive: runtime, dev, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `anyio` | `4.16.0` | transitive: runtime, dev, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `attrs` | `26.1.0` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `beautifulsoup4` | `4.15.0` | transitive: runtime | MIT License | Exact-version installed distribution METADATA (License-Expression/License). |
-| `blockbuster` | `1.5.29` | transitive: studio | Apache-2.0 | Exact installed wheel `dist-info/licenses/LICENSE`; PyPI 1.5.29 classifier. |
-| `certifi` | `2026.11.20` | transitive: runtime, dev, studio | MPL-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `cffi` | `2.1.1` | transitive: studio | MIT-0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `charset-normalizer` | `3.5.3` | transitive: runtime, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `click` | `8.5.1` | transitive: studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `cloudpickle` | `3.1.3` | transitive: studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `colorama` | `0.4.6` | transitive: dev (Windows marker) | BSD-3-Clause | [exact PyPI wheel](https://pypi.org/project/colorama/0.4.6/) and [source license](https://github.com/tartley/colorama/blob/0.4.6/LICENSE.txt) |
-| `croniter` | `7.0.0` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `cryptography` | `51.0.1` | transitive: studio | Apache-2.0 OR BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `distro` | `1.9.0` | transitive: runtime, studio | Apache License, Version 2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `forbiddenfruit` | `0.1.5` | transitive: studio | GPL-3.0-or-later OR MIT | Exact installed wheel includes both COPYING files; [official 0.1.5 README](https://github.com/clarete/forbiddenfruit/blob/0.1.5/README.md) says dual licensed. |
-| `googleapis-common-protos` | `1.76.0` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `grpcio` | `1.85.5` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `grpcio-health-checking` | `1.81.2` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `grpcio-tools` | `1.81.1` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `h11` | `0.16.0` | transitive: runtime, dev, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `httpcore` | `1.0.9` | transitive: runtime, dev, studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `httpcore2` | `2.18.1` | transitive: runtime, studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `httptools` | `0.9.0` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `httpx` | `0.29.0` | transitive: runtime, dev, studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `httpx2` | `2.18.1` | transitive: runtime, studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `httpx2-jsfetch` | `1.0` | transitive: runtime, studio (Emscripten marker) | BSD-3-Clause | [exact PyPI wheel](https://pypi.org/project/httpx2-jsfetch/1.0/) |
-| `idna` | `3.22` | transitive: runtime, dev, studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `iniconfig` | `2.3.1` | transitive: dev | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `jsonpatch` | `1.48` | transitive: runtime, studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `jsonpointer` | `3.12` | transitive: runtime, studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `jsonschema` | `4.26.0` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `jsonschema-rs` | `0.44.1` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `jsonschema-specifications` | `2025.9.1` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langchain` | `1.6.0` | transitive: runtime | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langchain-core` | `1.9.4` | transitive: runtime, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langchain-ollama` | `1.2.0` | transitive: runtime | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langchain-protocol` | `0.0.22` | transitive: runtime, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langgraph` | `1.3.3` | transitive: runtime, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langgraph-api` | `0.20.3` | transitive: studio | Elastic-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langgraph-api-core-bin` | `0.20.3` | transitive: studio | Elastic-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langgraph-checkpoint` | `4.3.2` | transitive: runtime, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langgraph-checkpoint-sqlite` | `3.2.0` | transitive: runtime | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langgraph-cli` | `0.5.1` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langgraph-prebuilt` | `1.1.3` | transitive: runtime, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langgraph-sdk` | `0.4.17` | transitive: runtime, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `langsmith` | `0.16.12` | transitive: runtime, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `mcp` | `2.3.0` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `mcp-types` | `2.3.0` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `meteorjson` | `3.13.0` | transitive: runtime, studio | MPL-2.0 AND (Apache-2.0 OR MIT) | Exact-version installed distribution METADATA (License-Expression/License). |
-| `ollama` | `0.6.5` | transitive: runtime, dev | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `opentelemetry-api` | `1.45.3` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `opentelemetry-exporter-http-transport` | `0.66b3` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `opentelemetry-exporter-otlp-common` | `0.66b3` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `opentelemetry-exporter-otlp-proto-common` | `1.45.3` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `opentelemetry-exporter-otlp-proto-http` | `1.45.3` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `opentelemetry-exporter-prometheus` | `0.66b3` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `opentelemetry-proto` | `1.45.3` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `opentelemetry-sdk` | `1.45.3` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `opentelemetry-semantic-conventions` | `0.66b3` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `ormsgpack` | `1.13.1` | transitive: runtime, studio | Apache-2.0 OR MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `packaging` | `26.4` | transitive: runtime, dev, studio | Apache-2.0 OR BSD-2-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `pathspec` | `1.1.1` | transitive: studio | MPL-2.0 | Exact installed wheel license file; PyPI 1.1.1 classifier. |
-| `pluggy` | `1.7.0` | transitive: dev | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `prometheus-client` | `0.26.0` | transitive: studio | Apache-2.0 AND BSD-2-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `protobuf` | `6.33.6` | transitive: studio | 3-Clause BSD License | Exact-version installed distribution METADATA (License-Expression/License). |
-| `pycparser` | `3.12` | transitive: studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `pydantic` | `2.14.4` | transitive: runtime, dev, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `pydantic-core` | `2.50.5` | transitive: runtime, dev, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `pygments` | `2.21.0` | transitive: dev | BSD-2-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `pyjwt` | `2.15.1` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `pypdf` | `7.4.0` | transitive: runtime | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `pytest` | `9.2.0` | transitive: dev | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `python-dateutil` | `4.0.0` | transitive: studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `python-dotenv` | `1.2.4` | transitive: studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `python-multipart` | `0.0.34` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `pywin32` | `312` | transitive: studio (Windows marker) | PSF (package-level); component notices vary | [exact PyPI wheel](https://pypi.org/project/pywin32/312/) |
-| `pyyaml` | `6.0.4` | transitive: runtime, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `referencing` | `0.37.0` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `requests` | `2.34.2` | transitive: runtime, studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `requests-toolbelt` | `1.0.0` | transitive: runtime, studio | Apache 2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `rpds-py` | `2026.9.1` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `ruff` | `0.17.7` | transitive: dev | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `setuptools` | `84.2.1` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `sniffio` | `1.3.1` | transitive: runtime, studio | MIT OR Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `soupsieve` | `4.1.5` | transitive: runtime | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `sqlite-vec` | `0.1.9` | transitive: runtime | MIT License, Apache License, Version 2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `sse-starlette` | `3.8.0` | transitive: studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `starlette` | `1.10.0` | transitive: studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `structlog` | `25.5.0` | transitive: studio | MIT OR Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `tenacity` | `9.2.1` | transitive: runtime, studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `truststore` | `0.10.5` | transitive: runtime, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `typing-extensions` | `4.16.0` | transitive: runtime, dev, studio | PSF-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `typing-inspection` | `0.4.5` | transitive: runtime, dev, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `tzdata` | `2026.6` | transitive: studio | Apache-2.0 | Exact-version installed distribution METADATA (License-Expression/License). |
-| `urllib3` | `2.8.0` | transitive: runtime, studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `uuid-utils` | `0.20.0` | transitive: runtime, studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `uvicorn` | `0.57.0` | transitive: studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `uvloop` | `0.24.0` | transitive: studio | MIT License | Exact-version installed distribution METADATA (License-Expression/License). |
-| `watchfiles` | `1.3.0` | transitive: studio | MIT | Exact-version installed distribution METADATA (License-Expression/License). |
-| `websockets` | `17.4` | transitive: runtime, studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `xxhash` | `4.1.0` | transitive: runtime, studio | BSD-2-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
-| `zstandard` | `0.26.0` | transitive: runtime, studio | BSD-3-Clause | Exact-version installed distribution METADATA (License-Expression/License). |
+| Package | Locked version | License metadata / evidence |
+|---|---:|---|
+| `aion` | `0.2.0` | Apache-2.0 · project pyproject metadata |
+| `aiosqlite` | `0.22.1` | MIT · prior exact-version review |
+| `annotated-doc` | `0.0.7` | MIT · exact-version PyPI metadata |
+| `annotated-types` | `0.8.0` | MIT · prior exact-version review |
+| `anyio` | `4.16.0` | MIT · prior exact-version review |
+| `attrs` | `26.1.0` | MIT · prior exact-version review |
+| `beautifulsoup4` | `4.15.0` | MIT License · prior exact-version review |
+| `blockbuster` | `1.5.29` | Apache-2.0 · prior exact-version review |
+| `certifi` | `2026.11.20` | MPL-2.0 · prior exact-version review |
+| `cffi` | `2.1.1` | MIT-0 · prior exact-version review |
+| `charset-normalizer` | `3.5.3` | MIT · prior exact-version review |
+| `click` | `8.5.1` | BSD-3-Clause · prior exact-version review |
+| `cloudpickle` | `3.1.3` | BSD-3-Clause · prior exact-version review |
+| `colorama` | `0.4.6` | BSD-3-Clause · prior exact-version review |
+| `croniter` | `7.0.0` | MIT · prior exact-version review |
+| `cryptography` | `51.0.1` | Apache-2.0 OR BSD-3-Clause · prior exact-version review |
+| `cuda-bindings` | `13.5.1` | Apache-2.0 · exact-version PyPI metadata |
+| `cuda-pathfinder` | `1.10.2` | Apache-2.0 · exact-version PyPI metadata |
+| `cuda-toolkit` | `13.2.2` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `distro` | `1.9.0` | Apache License, Version 2.0 · prior exact-version review |
+| `filelock` | `4.7.0` | MIT · exact-version PyPI metadata |
+| `forbiddenfruit` | `0.1.5` | GPL-3.0-or-later OR MIT · prior exact-version review |
+| `fsspec` | `2026.9.0` | BSD-3-Clause · exact-version PyPI metadata |
+| `googleapis-common-protos` | `1.76.0` | Apache-2.0 · prior exact-version review |
+| `grpcio` | `1.85.5` | Apache-2.0 · prior exact-version review |
+| `grpcio-health-checking` | `1.81.2` | Apache-2.0 · prior exact-version review |
+| `grpcio-tools` | `1.81.1` | Apache-2.0 · prior exact-version review |
+| `h11` | `0.16.0` | MIT · prior exact-version review |
+| `hf-xet` | `1.8.2` | Apache-2.0 · exact-version PyPI metadata |
+| `httpcore` | `1.0.9` | BSD-3-Clause · prior exact-version review |
+| `httpcore2` | `2.18.1` | BSD-3-Clause · prior exact-version review |
+| `httptools` | `0.9.0` | MIT · prior exact-version review |
+| `httpx` | `0.29.0` | BSD-3-Clause · prior exact-version review |
+| `httpx2` | `2.18.1` | BSD-3-Clause · prior exact-version review |
+| `httpx2-jsfetch` | `1.0` | BSD-3-Clause · prior exact-version review |
+| `huggingface-hub` | `2.9.0` | Apache · exact-version PyPI metadata |
+| `idna` | `3.22` | BSD-3-Clause · prior exact-version review |
+| `iniconfig` | `2.3.1` | MIT · prior exact-version review |
+| `jinja2` | `3.1.6` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `joblib` | `1.6.0` | BSD-3-Clause · exact-version PyPI metadata |
+| `jsonpatch` | `1.48` | BSD-3-Clause · prior exact-version review |
+| `jsonpointer` | `3.12` | BSD-3-Clause · prior exact-version review |
+| `jsonschema` | `4.26.0` | MIT · prior exact-version review |
+| `jsonschema-rs` | `0.44.1` | MIT · prior exact-version review |
+| `jsonschema-specifications` | `2025.9.1` | MIT · prior exact-version review |
+| `kernels` | `0.19.3` | Apache-2.0 · exact-version PyPI metadata |
+| `langchain` | `1.6.0` | MIT · prior exact-version review |
+| `langchain-core` | `1.9.4` | MIT · prior exact-version review |
+| `langchain-ollama` | `1.2.0` | MIT · prior exact-version review |
+| `langchain-protocol` | `0.0.22` | MIT · prior exact-version review |
+| `langgraph` | `1.3.3` | MIT · prior exact-version review |
+| `langgraph-api` | `0.20.3` | Elastic-2.0 · prior exact-version review |
+| `langgraph-api-core-bin` | `0.20.3` | Elastic-2.0 · prior exact-version review |
+| `langgraph-checkpoint` | `4.3.2` | MIT · prior exact-version review |
+| `langgraph-checkpoint-sqlite` | `3.2.0` | MIT · prior exact-version review |
+| `langgraph-cli` | `0.5.1` | MIT · prior exact-version review |
+| `langgraph-prebuilt` | `1.1.3` | MIT · prior exact-version review |
+| `langgraph-sdk` | `0.4.17` | MIT · prior exact-version review |
+| `langsmith` | `0.16.12` | MIT · prior exact-version review |
+| `markdown-it-py` | `4.4.0` | MIT · exact-version PyPI project metadata |
+| `markupsafe` | `3.0.4` | BSD-3-Clause · exact-version PyPI metadata |
+| `mcp` | `2.3.0` | MIT · prior exact-version review |
+| `mcp-types` | `2.3.0` | MIT · prior exact-version review |
+| `mdurl` | `0.1.2` | MIT · exact-version PyPI project metadata |
+| `meteorjson` | `3.13.0` | MPL-2.0 AND (Apache-2.0 OR MIT) · prior exact-version review |
+| `mpmath` | `1.3.0` | BSD · exact-version PyPI metadata |
+| `narwhals` | `2.31.0` | MIT · exact-version PyPI metadata |
+| `networkx` | `3.7` | BSD-3-Clause · exact-version PyPI metadata |
+| `numpy` | `2.5.5` | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 · exact-version PyPI metadata |
+| `nvidia-cublas` | `13.4.3.11` | LicenseRef-NVIDIA-Proprietary · exact-version PyPI metadata |
+| `nvidia-cuda-cccl` | `13.3.5.0.6` | LicenseRef-NVIDIA-Proprietary · exact-version PyPI metadata |
+| `nvidia-cuda-cupti` | `13.2.86` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `nvidia-cuda-nvrtc` | `13.2.86` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `nvidia-cuda-runtime` | `13.2.86` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `nvidia-cudnn-cu13` | `9.28.1.4` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `nvidia-cufft` | `12.2.0.57` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `nvidia-cufile` | `1.17.1.22` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `nvidia-cusolver` | `12.2.0.11` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `nvidia-cusparse` | `12.7.10.12` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `nvidia-cusparselt-cu13` | `0.8.1.post1` | NVIDIA Proprietary Software · exact-version PyPI metadata |
+| `nvidia-nccl-cu13` | `2.32.3` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `nvidia-nvjitlink` | `13.5.79` | LicenseRef-NVIDIA-Proprietary · exact-version PyPI metadata |
+| `nvidia-nvshmem-cu13` | `3.8.0` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `nvidia-nvtx` | `13.2.86` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `ollama` | `0.6.5` | MIT · prior exact-version review |
+| `opentelemetry-api` | `1.45.3` | Apache-2.0 · prior exact-version review |
+| `opentelemetry-exporter-http-transport` | `0.66b3` | Apache-2.0 · prior exact-version review |
+| `opentelemetry-exporter-otlp-common` | `0.66b3` | Apache-2.0 · prior exact-version review |
+| `opentelemetry-exporter-otlp-proto-common` | `1.45.3` | Apache-2.0 · prior exact-version review |
+| `opentelemetry-exporter-otlp-proto-http` | `1.45.3` | Apache-2.0 · prior exact-version review |
+| `opentelemetry-exporter-prometheus` | `0.66b3` | Apache-2.0 · prior exact-version review |
+| `opentelemetry-proto` | `1.45.3` | Apache-2.0 · prior exact-version review |
+| `opentelemetry-sdk` | `1.45.3` | Apache-2.0 · prior exact-version review |
+| `opentelemetry-semantic-conventions` | `0.66b3` | Apache-2.0 · prior exact-version review |
+| `ormsgpack` | `1.13.1` | Apache-2.0 OR MIT · prior exact-version review |
+| `packaging` | `26.4` | Apache-2.0 OR BSD-2-Clause · prior exact-version review |
+| `pathspec` | `1.1.1` | MPL-2.0 · prior exact-version review |
+| `pluggy` | `1.7.0` | MIT · prior exact-version review |
+| `prometheus-client` | `0.26.0` | Apache-2.0 AND BSD-2-Clause · prior exact-version review |
+| `protobuf` | `6.33.6` | 3-Clause BSD License · prior exact-version review |
+| `pycparser` | `3.12` | BSD-3-Clause · prior exact-version review |
+| `pydantic` | `2.14.4` | MIT · prior exact-version review |
+| `pydantic-core` | `2.50.5` | MIT · prior exact-version review |
+| `pygments` | `2.21.0` | BSD-2-Clause · prior exact-version review |
+| `pyjwt` | `2.15.1` | MIT · prior exact-version review |
+| `pypdf` | `7.4.0` | BSD-3-Clause · prior exact-version review |
+| `pytest` | `9.2.0` | MIT · prior exact-version review |
+| `python-dateutil` | `4.0.0` | BSD-3-Clause · prior exact-version review |
+| `python-dotenv` | `1.2.4` | BSD-3-Clause · prior exact-version review |
+| `python-multipart` | `0.0.34` | Apache-2.0 · prior exact-version review |
+| `pywin32` | `312` | PSF (package-level); component notices vary · prior exact-version review |
+| `pyyaml` | `6.0.4` | MIT · prior exact-version review |
+| `referencing` | `0.37.0` | MIT · prior exact-version review |
+| `regex` | `2026.12.23` | Apache-2.0 AND CNRI-Python · exact-version PyPI metadata |
+| `requests` | `2.34.2` | Apache-2.0 · prior exact-version review |
+| `requests-toolbelt` | `1.0.0` | Apache 2.0 · prior exact-version review |
+| `rich` | `15.0.0` | MIT · exact-version PyPI metadata |
+| `rpds-py` | `2026.9.1` | MIT · prior exact-version review |
+| `ruff` | `0.17.7` | MIT · prior exact-version review |
+| `safetensors` | `0.8.0` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `scikit-learn` | `1.10.0` | BSD-3-Clause · exact-version PyPI metadata |
+| `scipy` | `1.18.1` | OSI Approved :: BSD License · exact-version PyPI metadata |
+| `sentence-transformers` | `5.7.0` | Apache-2.0 · exact-version PyPI metadata |
+| `setuptools` | `84.2.1` | MIT · prior exact-version review |
+| `shellingham` | `1.5.4` | ISC License · exact-version PyPI metadata |
+| `sniffio` | `1.3.1` | MIT OR Apache-2.0 · prior exact-version review |
+| `soupsieve` | `4.1.5` | MIT · prior exact-version review |
+| `sqlite-vec` | `0.1.9` | MIT License, Apache License, Version 2.0 · prior exact-version review |
+| `sse-starlette` | `3.8.0` | BSD-3-Clause · prior exact-version review |
+| `starlette` | `1.10.0` | BSD-3-Clause · prior exact-version review |
+| `structlog` | `25.5.0` | MIT OR Apache-2.0 · prior exact-version review |
+| `sympy` | `1.14.0` | BSD · exact-version PyPI metadata |
+| `tenacity` | `9.2.1` | Apache-2.0 · prior exact-version review |
+| `threadpoolctl` | `3.8.0` | BSD-3-Clause · exact-version PyPI metadata |
+| `tokenizers` | `0.23.3` | No concise identifier in exact-version PyPI metadata; inspect exact artifact license files · exact-version PyPI metadata |
+| `tomlkit` | `0.15.3` | MIT · exact-version PyPI metadata |
+| `torch` | `2.16.0` | Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib · exact-version PyPI metadata |
+| `tqdm` | `4.70.2` | MPL-2.0 AND MIT · exact-version PyPI metadata |
+| `transformers` | `5.25.1` | Apache 2.0 License · exact-version PyPI metadata |
+| `triton` | `3.9.0` | MIT · exact-version PyPI metadata |
+| `truststore` | `0.10.5` | MIT · prior exact-version review |
+| `typer` | `0.35.0` | MIT · exact-version PyPI metadata |
+| `typing-extensions` | `4.16.0` | PSF-2.0 · prior exact-version review |
+| `typing-inspection` | `0.4.5` | MIT · prior exact-version review |
+| `tzdata` | `2026.6` | Apache-2.0 · prior exact-version review |
+| `urllib3` | `2.8.0` | MIT · prior exact-version review |
+| `uuid-utils` | `0.20.0` | BSD-3-Clause · prior exact-version review |
+| `uvicorn` | `0.57.0` | BSD-3-Clause · prior exact-version review |
+| `uvloop` | `0.24.0` | MIT License · prior exact-version review |
+| `watchfiles` | `1.3.0` | MIT · prior exact-version review |
+| `websockets` | `17.4` | BSD-3-Clause · prior exact-version review |
+| `xxhash` | `4.1.0` | BSD-2-Clause · prior exact-version review |
+| `zstandard` | `0.26.0` | BSD-3-Clause · prior exact-version review |
 
-### License details and limits
+## Optional and bundled dependency notes
 
-- The four installed distributions whose METADATA lacked a license identifier were `aiosqlite` 0.22.1 (MIT), `blockbuster` 1.5.29 (Apache-2.0), `forbiddenfruit` 0.1.5 (dual GPL-3.0-or-later or MIT), and `pathspec` 1.1.1 (MPL-2.0). Their exact installed `dist-info/licenses` files were inspected. The `forbiddenfruit` 0.1.5 upstream source explicitly describes dual licensing.
-- The three entries absent locally were `colorama` 0.4.6 (BSD-3-Clause), `httpx2-jsfetch` 1.0 (BSD-3-Clause), and `pywin32` 312 (package metadata says PSF). The last is a Windows-only transitive dependency. Its Windows wheel also contains component-specific notices, including LGPL-2.1 and MIT; the exact wheel inventory was inspected. `colorama` is marker-gated to Windows in this lock, and `httpx2-jsfetch` is Emscripten-specific.
-- `langgraph-api` and its `langgraph-api-core-bin` optional Studio dependency are Elastic-2.0. They are reached through the optional `studio` group and are installed separately by users who choose that group. AION does not bundle or redistribute them. Elastic-2.0 is not represented here as an OSI-approved open-source license; users must review the applicable terms before their use case.
-- The lock also includes MPL-2.0 and compound/multiple-license metadata (including `meteorjson`, `cryptography`, `packaging`, `prometheus-client`, `sniffio`, `structlog`, `sqlite-vec`, `ormsgpack` and `forbiddenfruit`). The table preserves the installed metadata wording rather than interpreting ambiguous conjunctions or commas. Permissive licenses still carry their notice/disclaimer conditions; MPL and LGPL notices may impose source or attribution obligations on redistribution of covered material.
-- A prior release-preparation note recorded 96 installed metadata entries, 91 with license identifiers, and eight absent entries, but it did not preserve the names of those eight. This validation found that five are now present locally; it cannot reliably reconstruct which five. The present exact-version state above is complete for the 103 external lock records and makes no claim about the earlier unidentified list.
+Optional dependencies may have different terms from AION. In particular, the reranking extra pulls in machine-learning packages and platform-specific NVIDIA packages; review exact distribution notices for the selected platform before redistribution. The optional `studio` dependency graph can include Elastic-2.0 packages. These are not bundled in the AION source candidate. This inventory is not a legal opinion.
 
-This inventory concerns dependency declarations and package metadata. Installing packages separately is not the same as AION bundling their source or binaries. The AION wheel and source distribution are inspected separately during release validation. For any future redistribution of dependencies or proprietary/third-party works, preserve the applicable upstream notices and verify current terms. This inventory is not a legal opinion.
+## Preserved v0.1.0 inventory
 
-## Research content excluded
+The detailed earlier inventory and its source-specific notices remain at [`docs/history/v0.1.0/third-party-licenses.md`](history/v0.1.0/third-party-licenses.md).
 
-Raw historical benchmark references, evidence ledgers, retrieved passages, abstracts, publisher text, PDF excerpts and candidate answers that may reproduce third-party material are not included in this public source candidate. The public summary contains original analysis and does not publish those passages. A source URL or bibliographic citation alone does not establish redistribution permission.
+## Research-content boundary
+
+Raw benchmark references, retrieved passages, evidence ledgers, candidate answers, evaluator inputs and research captures are excluded. A source URL or citation does not establish redistribution permission.

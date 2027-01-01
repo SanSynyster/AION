@@ -2,16 +2,22 @@
 
 import re
 from io import BytesIO
-from typing import Literal
+from typing import Literal, Protocol
 
 from bs4 import BeautifulSoup, Tag
 from pydantic import BaseModel, ConfigDict, Field
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
-from aion.retrieval.document_fetch import DocumentPayload, DocumentRetrievalConfig
+from aion.retrieval.document_fetch import DocumentRetrievalConfig
 from aion.retrieval.documents import ContentSection
 from aion.retrieval.errors import DocumentExtractionError
+
+
+class ExtractablePayload(Protocol):
+    body: bytes
+    detected_format: str
+    final_url: str
 
 
 class DocumentExtractionResult(BaseModel):
@@ -105,7 +111,7 @@ def _is_access_gate(title: str | None, text: str) -> bool:
 
 
 def extract_html(
-    payload: DocumentPayload,
+    payload: ExtractablePayload,
     *,
     config: DocumentRetrievalConfig | None = None,
 ) -> DocumentExtractionResult:
@@ -247,7 +253,7 @@ def extract_html(
 
 
 def extract_pdf(
-    payload: DocumentPayload,
+    payload: ExtractablePayload,
     *,
     config: DocumentRetrievalConfig | None = None,
 ) -> DocumentExtractionResult:

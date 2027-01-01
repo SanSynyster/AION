@@ -19,6 +19,17 @@ def test_invalid_temperature(temperature):
         ModelConfig(temperature=temperature)
 
 
+@pytest.mark.parametrize("num_ctx", [511, 131073])
+def test_invalid_runtime_context(num_ctx):
+    with pytest.raises(ValidationError):
+        ModelConfig(num_ctx=num_ctx)
+
+
+def test_invalid_negative_seed():
+    with pytest.raises(ValidationError):
+        ModelConfig(seed=-1)
+
+
 def test_unsupported_provider():
     with pytest.raises(ValidationError):
         ModelConfig(provider="unknown")

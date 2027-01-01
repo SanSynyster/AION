@@ -24,6 +24,7 @@ TimingScope = Literal[
     "inclusive_stage",
     "caller_observed_invocation",
     "action_operation_duration",
+    "retrieval_execution",
     "caller_wait",
     "provider_reported_execution",
     "operation_duration_sum",

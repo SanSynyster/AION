@@ -140,6 +140,89 @@ def _partial_metric(
     )
 
 
+def _plan_step_observation(
+    result: PlanExecutionResult,
+    *,
+    name: str,
+    field: str,
+    actions: set[str],
+    unit: str,
+    basis: MetricBasis = "measured",
+    reuse_scope: str = "all",
+) -> ResourceMetric:
+    """Aggregate one child dimension once from dispatched plan-step records."""
+    reused_steps = {
+        event.step_id
+        for event in result.history
+        if event.event == "completed_result_reused" and event.step_id is not None
+    }
+    all_rows = [
+        step
+        for step in result.step_results
+        if step.step_id in set(result.dispatch_order) and step.action in actions
+    ]
+    rows = [
+        step
+        for step in all_rows
+        if (
+            reuse_scope == "all"
+            or (reuse_scope == "reused" and step.step_id in reused_steps)
+            or (reuse_scope == "new" and step.step_id not in reused_steps)
+        )
+    ]
+    if not rows:
+        if reuse_scope == "new" and all_rows:
+            return _metric(
+                name,
+                0,
+                unit=unit,
+                source="completed compatible operation reuse",
+                basis=basis,
+                source_records=tuple(step.step_id for step in all_rows),
+            )
+        return _metric(
+            name, None, unit=unit, source="PlanExecutionResult", applicable=False
+        )
+    values = [getattr(step.resources, field) for step in rows]
+    known = [value for value in values if value is not None]
+    failed_unknown = any(
+        step.status == "failed" and getattr(step.resources, field) is None
+        for step in rows
+    )
+    if not known:
+        if not failed_unknown:
+            return _metric(
+                name, None, unit=unit, source="PlanExecutionResult", applicable=False
+            )
+        return _partial_metric(
+            name,
+            None,
+            unit=unit,
+            source="PlanExecutionResult.step_results",
+            source_records=tuple(step.step_id for step in rows),
+        )
+    subtotal = sum(known)
+    source_records = tuple(
+        step.step_id for step in rows if getattr(step.resources, field) is not None
+    )
+    if failed_unknown or len(known) != len(rows):
+        return _partial_metric(
+            name,
+            subtotal,
+            unit=unit,
+            source="PlanExecutionResult.step_results",
+            source_records=source_records,
+        )
+    return _metric(
+        name,
+        subtotal,
+        unit=unit,
+        source="PlanExecutionResult.step_results",
+        basis=basis,
+        source_records=source_records,
+    )
+
+
 def _mapping(value: object) -> Mapping[str, object]:
     if isinstance(value, BaseModel):
         return value.model_dump(mode="json")
@@ -866,6 +949,102 @@ def summarise_plan_execution(result: PlanExecutionResult) -> ResourceSummary:
             None,
             source="PlanExecutionResult",
             applicable=False,
+        ),
+        _plan_step_observation(
+            result,
+            name="retrieval_streams",
+            field="retrieval_streams",
+            actions={"retrieve_corpus", "adaptive_retrieve"},
+            unit="streams",
+            basis="derived",
+        ),
+        _plan_step_observation(
+            result,
+            name="backend_retrieval_operations",
+            field="backend_retrieval_operations",
+            actions={"retrieve_corpus", "adaptive_retrieve"},
+            unit="operations",
+        ),
+        _plan_step_observation(
+            result,
+            name="newly_incurred_backend_retrieval_operations",
+            field="backend_retrieval_operations",
+            actions={"retrieve_corpus", "adaptive_retrieve"},
+            unit="operations",
+            reuse_scope="new",
+        ),
+        _plan_step_observation(
+            result,
+            name="reused_historical_backend_retrieval_operations",
+            field="backend_retrieval_operations",
+            actions={"retrieve_corpus", "adaptive_retrieve"},
+            unit="operations",
+            reuse_scope="reused",
+        ),
+        _plan_step_observation(
+            result,
+            name="query_embedding_operations",
+            field="query_embedding_operations",
+            actions={"retrieve_corpus", "adaptive_retrieve"},
+            unit="operations",
+        ),
+        _plan_step_observation(
+            result,
+            name="requested_candidate_occurrences",
+            field="requested_candidate_occurrences",
+            actions={"retrieve_corpus", "adaptive_retrieve"},
+            unit="candidates",
+            basis="supplied",
+        ),
+        _plan_step_observation(
+            result,
+            name="returned_candidate_occurrences",
+            field="returned_candidate_occurrences",
+            actions={"retrieve_corpus", "adaptive_retrieve"},
+            unit="candidates",
+        ),
+        _plan_step_observation(
+            result,
+            name="unique_canonical_candidates",
+            field="unique_canonical_candidates",
+            actions={"retrieve_corpus", "adaptive_retrieve"},
+            unit="candidates",
+        ),
+        _plan_step_observation(
+            result,
+            name="observed_reranking_pairs",
+            field="observed_reranking_pairs",
+            actions={"retrieve_corpus", "adaptive_retrieve"},
+            unit="pairs",
+        ),
+        _plan_step_observation(
+            result,
+            name="reranker_invocations",
+            field="reranker_invocations",
+            actions={"retrieve_corpus", "adaptive_retrieve"},
+            unit="calls",
+        ),
+        _plan_step_observation(
+            result,
+            name="document_embedding_provider_invocations",
+            field="document_embedding_provider_invocations",
+            actions={"prepare_corpus_retrieval"},
+            unit="calls",
+        ),
+        _plan_step_observation(
+            result,
+            name="reused_cached_embeddings",
+            field="reused_cached_embeddings",
+            actions={"prepare_corpus_retrieval"},
+            unit="vectors",
+        ),
+        _plan_step_observation(
+            result,
+            name="evidence_records_registered",
+            field="evidence_records_registered",
+            actions={"register_retrieval_evidence"},
+            unit="records",
+            basis="derived",
         ),
     )
     input_value = resources.input_tokens if token_applicable else None

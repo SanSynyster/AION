@@ -22,6 +22,11 @@ class ModelConfig(BaseModel):
         ge=0.0,
         le=2.0,
     )
+    num_ctx: int | None = Field(default=None, ge=512, le=131072)
+    seed: int | None = Field(default=None, ge=0)
+    top_k: int | None = Field(default=None, ge=1)
+    top_p: float | None = Field(default=None, gt=0.0, le=1.0)
+    repeat_penalty: float | None = Field(default=None, gt=0.0, le=2.0)
     # This milestone deliberately supports only True, False, and None.
     reasoning: bool | None = Field(
         default=True,

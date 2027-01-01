@@ -20,6 +20,7 @@ from aion.evaluation.contracts import (
 )
 from aion.observability.metrics import ResourceSummary
 from aion.observability.timing import LatencySummary
+from aion.retrieval.results import RetrievalResult
 
 
 class ExecutionOutcome(StrEnum):
@@ -145,6 +146,7 @@ class ExecutionObservations(BaseModel):
     authoritative_record_ids: tuple[str, ...] = ()
     resource_summary: ResourceSummary | None = None
     latency_summary: LatencySummary | None = None
+    retrieval_result: RetrievalResult | None = None
 
 
 class CriterionAssessment(BaseModel):

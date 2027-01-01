@@ -16,7 +16,7 @@ from aion.retrieval.errors import (
 
 DEFAULT_TIMEOUT = 15.0
 # The project contact is configured by the caller; do not invent one here.
-DEFAULT_USER_AGENT = "AION/0.1"
+DEFAULT_USER_AGENT = "AION/0.2"
 
 
 @dataclass(frozen=True)

@@ -52,6 +52,7 @@ def source_with_section(
         "abstract": "abstract_available",
         "article_section": "partial_document_content",
         "document_text": "partial_document_content",
+        "hotpotqa_candidate_sentence": "partial_document_content",
     }[section_type]
     inspected = InspectedSource(
         source=reference,
@@ -164,6 +165,19 @@ def test_abstract_provenance_and_reported_pdf_version_and_page():
     assert pdf_ref.source_location_url == location.url
     assert pdf_ref.content_version_kind == "reported_document_version"
     assert "submitted_manuscript" in pdf_ref.content_version_id
+
+
+def test_canonical_hotpotqa_candidate_sentence_passage_type_is_accepted():
+    inspected, section = source_with_section(
+        "hotpotqa",
+        "hotpotqa_candidate_sentence",
+        "Canonical candidate sentence.",
+        revision_id=None,
+    )
+    reference = make_passage_reference(inspected, section, 0, len(section.text))
+
+    assert reference.section_type == "hotpotqa_candidate_sentence"
+    assert verify_passage(reference, inspected, section, section.text)
 
 
 def test_evidence_record_distinguishes_model_visible_from_application_content():

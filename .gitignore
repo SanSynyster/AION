@@ -1,28 +1,35 @@
-# Python-generated files
 __pycache__/
-*.py[oc]
+*.py[cod]
+.venv/
 build/
 dist/
-wheels/
-*.egg-info
-
-# Virtual environments
-.venv
-
-# Local configuration and tool caches
+*.egg-info/
 .env
 .env.*
 !.env.example
-.langgraph_api/
 .pytest_cache/
 .ruff_cache/
-
-# macOS Finder metadata
+node_modules/
+web-demo/dist/
+web-demo/.vite/
 .DS_Store
-
-# Local SQLite checkpoints and operation stores
 *.sqlite
-*.sqlite3
-*.sqlite-*
 *.db
+*.sqlite3
+
+# Runtime and SQLite sidecars
+.langgraph_api/
+*.sqlite-*
 *.db-*
+
+# Local release-review records (not part of the public export)
+RELEASE-CANDIDATE-MANIFEST*.json
+RELEASE-VALIDATION*.json
+RELEASE-PRIVATE-PROVENANCE*.json
+RELEASE-FILE-RECONCILIATION*.json
+docs/development/release-review-guide.md
+docs/development/research-studio-review.md
+
+# Local dependency security evidence (not part of the public export)
+DEPENDENCY-AUDIT-RESULTS*.json
+RERANKER-COMPATIBILITY-EVIDENCE*.json

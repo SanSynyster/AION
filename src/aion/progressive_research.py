@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import queue
 import re
@@ -28,6 +29,7 @@ from pydantic import (
     FiniteFloat,
     StrictInt,
     StringConstraints,
+    ValidationError,
 )
 
 from aion.classification import EVIDENCE_POLICY, create_classification_chain
@@ -35,6 +37,7 @@ from aion.config import ModelConfig
 from aion.evidence_agent import assess_ledger_structure
 from aion.graphs import extract_usage, route_analysis
 from aion.models import create_chat_model
+from aion.phase2_capabilities import ResolvedPhase2Runtime
 from aion.plan_executor import (
     PlanExecutionBudget,
     ResearchPlanExecutor,
@@ -44,13 +47,16 @@ from aion.production_research import ProductionResearchRuntime
 from aion.research_plans import (
     AccuracyInputs,
     Action,
+    CanonicalIngestionInputs,
     ClaimInputs,
     ExecutableResearchPlan,
     ExecutableStep,
     ListSectionInputs,
     MeanInputs,
+    OutputReference,
     PercentageChangeInputs,
     ReadSectionInputs,
+    RetrievalEvidenceInputs,
     SearchInputs,
     SourceInputs,
 )
@@ -71,7 +77,15 @@ supported explicit requirements are satisfied; the application will reject
 premature completion. For calculations use the requested operation and values;
 for a dependent calculation reference the supplied numerical alias. Choose a
 source or section only by its supplied alias. Preserve limitations and do not
-claim verification or scientific sufficiency."""
+claim verification or scientific sufficiency. When Phase 2 capabilities are
+listed, choose corpus retrieval only when existing canonical evidence is useful;
+choose source preparation only for an already acquired source shown by alias.
+Use only the named available profile. Lexical matches terms, fast uses configured
+dense retrieval, hybrid fuses configured components, quality applies the configured
+reranker and context selection, and adaptive performs bounded retrieval-level
+correction that may remain unresolved. External acquisition remains appropriate
+when the corpus lacks needed source content. Do not treat retrieval or registration
+as proof of claim support."""
 
 
 class ProgressiveDecision(BaseModel):
@@ -88,6 +102,9 @@ class ProgressiveDecision(BaseModel):
         "calculate_mean",
         "calculate_percentage_change",
         "generate_structured_claims",
+        "prepare_corpus_content",
+        "retrieve_corpus_evidence",
+        "adaptive_evidence_investigation",
         "complete",
     ]
     alias: str | None = None
@@ -97,6 +114,7 @@ class ProgressiveDecision(BaseModel):
     total_predictions: StrictInt | None = Field(default=None, gt=0)
     new_value: FiniteFloat | None = None
     evidence_aliases: list[str] | None = Field(default=None, max_length=8)
+    profile: Literal["lexical", "fast", "hybrid", "quality", "adaptive"] | None = None
 
 
 class _SearchDecisionArgs(BaseModel):
@@ -129,6 +147,21 @@ class _ClaimsDecisionArgs(BaseModel):
     evidence_aliases: list[NonEmpty] = Field(min_length=1, max_length=8)
 
 
+class _CorpusPreparationDecisionArgs(BaseModel):
+    profile: Literal["lexical", "fast", "hybrid", "quality", "adaptive"]
+    alias: NonEmpty | None = None
+
+
+class _CorpusRetrievalDecisionArgs(BaseModel):
+    query: NonEmpty = Field(max_length=500)
+    profile: Literal["lexical", "fast", "hybrid", "quality"]
+
+
+class _AdaptiveRetrievalDecisionArgs(BaseModel):
+    query: NonEmpty = Field(max_length=500)
+    profile: Literal["adaptive"]
+
+
 class _CompleteDecisionArgs(BaseModel):
     pass
 
@@ -142,6 +175,9 @@ _DECISION_ARGUMENTS = {
     "calculate_mean": _MeanDecisionArgs,
     "calculate_percentage_change": _PercentageDecisionArgs,
     "generate_structured_claims": _ClaimsDecisionArgs,
+    "prepare_corpus_content": _CorpusPreparationDecisionArgs,
+    "retrieve_corpus_evidence": _CorpusRetrievalDecisionArgs,
+    "adaptive_evidence_investigation": _AdaptiveRetrievalDecisionArgs,
     "complete": _CompleteDecisionArgs,
 }
 
@@ -230,9 +266,11 @@ class ProgressiveResearchResult(BaseModel):
     evidence_ledger: object
     structural_assessment: object
     claim_generation_outcomes: tuple[dict[str, object], ...] = ()
+    phase2_executions: tuple[dict[str, object], ...] = ()
     resources: ProgressiveResources
     invocation_records: tuple[dict[str, object], ...] = ()
     scientific_validity: Literal["not_assessed"] = "not_assessed"
+    model_execution_kind: Literal["actual", "simulated"] = "simulated"
     end_to_end_elapsed_ms: FiniteFloat = Field(ge=0)
 
 
@@ -264,11 +302,21 @@ class _State(TypedDict, total=False):
     numeric_aliases: dict[str, float]
     numeric_results: list[dict[str, object]]
     invocation_records: list[dict[str, object]]
+    phase2_executions: list[dict[str, object]]
 
 
-def create_progressive_decision_chain(model: BaseChatModel) -> Runnable:
+def create_progressive_decision_chain(
+    model: BaseChatModel, *, external_capabilities_enabled: bool = True
+) -> Runnable:
+    policy = DECISION_POLICY
+    if not external_capabilities_enabled:
+        policy = re.sub(
+            r"External acquisition remains appropriate\s+when the corpus lacks needed source content\.",
+            "External provider actions are not authorized in this run; choose only a listed local action.",
+            policy,
+        )
     prompt = ChatPromptTemplate.from_messages(
-        [("system", DECISION_POLICY), ("human", "Current research state:\n{state}")]
+        [("system", policy), ("human", "Current research state:\n{state}")]
     )
 
     def invoke(inputs):
@@ -431,6 +479,9 @@ class ProgressiveResearchRuntime(AbstractContextManager):
         overall_deadline: float | None = None,
         invocation_recorder=None,
         model_execution_kind: Literal["actual", "simulated"] = "simulated",
+        phase2_runtime: ResolvedPhase2Runtime | None = None,
+        allowed_actions: frozenset[str] | None = None,
+        external_capabilities_enabled: bool = True,
     ) -> None:
         if (
             isinstance(max_model_invocations, bool)
@@ -456,7 +507,9 @@ class ProgressiveResearchRuntime(AbstractContextManager):
         self.classification_chain = classification_chain or create_classification_chain(
             model, policy=EVIDENCE_POLICY
         )
-        self.decision_chain = decision_chain or create_progressive_decision_chain(model)
+        self.decision_chain = decision_chain or create_progressive_decision_chain(
+            model, external_capabilities_enabled=external_capabilities_enabled
+        )
         if direct_chain is None and model is not None:
             direct_chain = (
                 ChatPromptTemplate.from_messages(
@@ -478,12 +531,48 @@ class ProgressiveResearchRuntime(AbstractContextManager):
         self.invocation_recorder = invocation_recorder
         self.model_execution_kind = model_execution_kind
         self.call_records = []
-        self._owns_production_runtime = production_runtime is None
-        self.production = production_runtime or production_runtime_factory(
-            run_id=self.run_id,
-            seeded_sources=seeded_sources,
-            claim_model=model,
+        self.phase2_runtime = phase2_runtime
+        if allowed_actions is not None and not allowed_actions:
+            raise ValueError("allowed_actions must not be empty")
+        self.allowed_actions = allowed_actions
+        self.external_capabilities_enabled = external_capabilities_enabled
+        self.phase2_capability_projection = (
+            phase2_runtime.capability_projection if phase2_runtime is not None else None
         )
+        self._owns_production_runtime = production_runtime is None
+        if production_runtime is None:
+            production_kwargs = {
+                "run_id": self.run_id,
+                "seeded_sources": seeded_sources,
+                "claim_model": model,
+            }
+            if phase2_runtime is not None:
+                production_kwargs.update(phase2_runtime.production_runtime_kwargs())
+            production_kwargs["external_capabilities_enabled"] = (
+                external_capabilities_enabled
+            )
+            self.production = production_runtime_factory(**production_kwargs)
+        else:
+            self.production = production_runtime
+            if not external_capabilities_enabled:
+                self.production.restrict_external_capabilities()
+            if phase2_runtime is not None:
+                configured_store = (
+                    phase2_runtime.dependencies.corpus_store
+                    if phase2_runtime.dependencies is not None
+                    else None
+                )
+                if (
+                    configured_store is not None
+                    and self.production.corpus_store is not configured_store
+                ):
+                    raise ValueError(
+                        "injected production runtime does not use selected Phase 2 corpus"
+                    )
+        # The existing dispatcher helpers operate on ProductionResearchRuntime;
+        # attach the serializable selection wrapper to this run-owned runtime so
+        # capability projection and intent composition share one execution owner.
+        self.production.phase2_runtime = phase2_runtime
         if self.production.run_id != self.run_id:
             raise ValueError("production runtime must share the progressive run_id")
         self._closed = False
@@ -532,6 +621,7 @@ class ProgressiveResearchRuntime(AbstractContextManager):
                 "total_input_tokens": 0,
                 "total_output_tokens": 0,
                 "invocation_records": [],
+                "phase2_executions": [],
                 "no_progress": 0,
                 "numeric_aliases": {},
                 "numeric_results": [],
@@ -566,6 +656,7 @@ class ProgressiveResearchRuntime(AbstractContextManager):
             evidence_ledger=snapshot,
             structural_assessment=assessment,
             claim_generation_outcomes=tuple(self.production.claim_generation_outcomes),
+            phase2_executions=tuple(state.get("phase2_executions", [])),
             resources=ProgressiveResources(
                 model_invocations=state.get("model_invocations", 0),
                 decision_invocations=state.get("decision_invocations", 0),
@@ -575,6 +666,7 @@ class ProgressiveResearchRuntime(AbstractContextManager):
                 output_tokens=state.get("total_output_tokens", 0),
                 elapsed_ms=(perf_counter() - started) * 1000,
             ),
+            model_execution_kind=self.model_execution_kind,
             invocation_records=(
                 *self.call_records,
                 *self.production.model_invocation_records,
@@ -858,7 +950,7 @@ class ProgressiveResearchRuntime(AbstractContextManager):
                     "limitations": state.get("limitations", [])
                     + ["model invocation budget exhausted"],
                 }
-            candidates = _available_actions(state, self.production)
+            candidates = self._available_actions(state)
             if not candidates or candidates == ["complete"]:
                 return {
                     "status": "content_unavailable",
@@ -975,8 +1067,16 @@ class ProgressiveResearchRuntime(AbstractContextManager):
 
         def act(state: _State):
             decision = ProgressiveDecision.model_validate(state["decision"])
-            options = _available_actions(state, self.production)
+            options = self._available_actions(state)
             if decision.action not in options:
+                if (
+                    self.allowed_actions is not None
+                    and decision.action not in self.allowed_actions
+                ):
+                    return _invalid(
+                        state,
+                        f"Action {decision.action} rejected by the experiment capability restriction.",
+                    )
                 return _invalid(
                     state,
                     f"Action {decision.action} is not available in the current state.",
@@ -1021,6 +1121,17 @@ class ProgressiveResearchRuntime(AbstractContextManager):
                     }
                 return _generate_claims(
                     state, decision, self.production, self.max_action_dispatches
+                )
+            if decision.action in {
+                "prepare_corpus_content",
+                "retrieve_corpus_evidence",
+                "adaptive_evidence_investigation",
+            }:
+                return _execute_phase2_intent(
+                    state,
+                    decision,
+                    self.production,
+                    max_actions=self.max_action_dispatches,
                 )
             return _invalid(state, "Unsupported action decision.")
 
@@ -1084,6 +1195,12 @@ class ProgressiveResearchRuntime(AbstractContextManager):
         )
         return builder.compile()
 
+    def _available_actions(self, state: _State) -> list[str]:
+        actions = _available_actions(state, self.production)
+        if self.allowed_actions is None:
+            return actions
+        return [action for action in actions if action in self.allowed_actions]
+
 
 def _sum_known(current: int | None, addition: int | None) -> int | None:
     if current is None or addition is None:
@@ -1103,6 +1220,52 @@ def _seed_aliases(runtime: ProductionResearchRuntime) -> dict[str, dict[str, obj
             "selected": False,
         }
     return aliases
+
+
+def _add_evidence_aliases(
+    existing: dict[str, dict[str, object]],
+    evidence_ids: tuple[str, ...] | list[str],
+    *,
+    metadata_by_id: dict[str, dict[str, object]] | None = None,
+) -> dict[str, dict[str, object]]:
+    """Add stable planner aliases once per evidence identity."""
+    aliases = {key: dict(value) for key, value in existing.items()}
+    existing_ids = {
+        value.get("evidence_id")
+        for key, value in aliases.items()
+        if key.startswith("E") and value.get("kind") == "evidence"
+    }
+    next_index = 1
+    for evidence_id in evidence_ids:
+        if evidence_id in existing_ids:
+            continue
+        while f"E{next_index}" in aliases:
+            next_index += 1
+        aliases[f"E{next_index}"] = {
+            "kind": "evidence",
+            "evidence_id": evidence_id,
+            **(metadata_by_id or {}).get(evidence_id, {}),
+        }
+        existing_ids.add(evidence_id)
+        next_index += 1
+    return aliases
+
+
+def _unique_evidence_aliases(
+    aliases: dict[str, dict[str, object]],
+):
+    """Yield the first stable planner alias for each registered evidence ID."""
+    seen: set[str] = set()
+    for alias, value in aliases.items():
+        evidence_id = value.get("evidence_id")
+        if (
+            alias.startswith("E")
+            and value.get("kind") == "evidence"
+            and isinstance(evidence_id, str)
+            and evidence_id not in seen
+        ):
+            seen.add(evidence_id)
+            yield alias, value
 
 
 def _append_event(
@@ -1164,8 +1327,452 @@ def _available_actions(state: _State, runtime: ProductionResearchRuntime) -> lis
             actions.append(op)
     if "generate_structured_claims" in open_ops and runtime.ledger.snapshot().evidence:
         actions.append("generate_structured_claims")
+    projection = _phase2_planner_projection(runtime)
+    if projection is not None and open_ops.intersection(
+        {"search", "inspect_source", "read_section", "read_page"}
+    ):
+        if any(item["preparation_available"] for item in projection["profiles"]):
+            actions.append("prepare_corpus_content")
+        if any(item["retrieval_executable"] for item in projection["profiles"]):
+            actions.append("retrieve_corpus_evidence")
+        if any(item["adaptive_executable"] for item in projection["profiles"]):
+            actions.append("adaptive_evidence_investigation")
     actions.append("complete")
     return actions
+
+
+def _phase2_planner_projection(runtime) -> dict[str, object] | None:
+    resolved = getattr(runtime, "phase2_runtime", None)
+    if resolved is None:
+        return None
+    projection = resolved.capability_projection
+    profiles = []
+    for capability in projection.capabilities:
+        profile = resolved.configuration.profile(capability.profile_id)
+        context_ready = (
+            profile.retrieval_request is not None
+            and profile.retrieval_request.context_expansion is not None
+            and profile.retrieval_request.context_selection is not None
+        )
+        adaptive_context_ready = (
+            profile.adaptive_request is not None
+            and profile.adaptive_request.select_context_for_handoff
+            and profile.adaptive_request.context_selection is not None
+        )
+        profiles.append(
+            {
+                "profile": capability.profile,
+                "status": capability.status,
+                "retrieval_executable": capability.executable and context_ready,
+                "adaptive_executable": capability.executable and adaptive_context_ready,
+                # A configured preparation recipe is not an executable need.
+                # Ready indexes must not invite a write/rebuild action.
+                "preparation_available": capability.preparation_available,
+                "neural_reranking": capability.neural_reranking,
+                "reasons": list(capability.reasons),
+            }
+        )
+    return {
+        "canonical_corpus_configured": projection.corpus_configured,
+        "profiles": profiles,
+        "guidance": (
+            "lexical matches exact terms; fast uses configured dense retrieval; "
+            "hybrid fuses configured sparse and dense components; quality uses "
+            "configured reranking and context selection; adaptive applies bounded "
+            "retrieval-level correction and can remain unresolved"
+        ),
+    }
+
+
+def _preparable_source_projection(state: _State, runtime) -> list[dict[str, str]]:
+    result = []
+    for alias, value in state.get("aliases", {}).items():
+        if not alias.startswith("S") or value.get("kind") != "source":
+            continue
+        source_id = value.get("source_id")
+        if not isinstance(source_id, str) or source_id not in runtime.workspace.entries:
+            continue
+        try:
+            entry = runtime.workspace.resolve(source_id)
+        except (UnknownSourceError, UnknownSectionError):
+            continue
+        if not entry.inspected.sections or entry.inspected.content_availability in {
+            "metadata_only",
+            "search_excerpt_only",
+            "content_unavailable",
+        }:
+            continue
+        result.append(
+            {
+                "source_alias": alias,
+                "provider": entry.reference.provider,
+                "title": entry.inspected.source.title,
+                "content_availability": entry.inspected.content_availability,
+            }
+        )
+    return result
+
+
+def _execute_phase2_intent(
+    state: _State,
+    decision: ProgressiveDecision,
+    runtime,
+    *,
+    max_actions: int,
+) -> dict[str, object]:
+    resolved = getattr(runtime, "phase2_runtime", None)
+    if resolved is None:
+        return _invalid(state, "Phase 2 capabilities are not configured.")
+    if decision.profile is None:
+        return _invalid(state, "Phase 2 intent requires an available profile.")
+    profiles = [
+        item
+        for item in resolved.configuration.profiles
+        if item.name == decision.profile
+    ]
+    if len(profiles) != 1:
+        return _invalid(state, f"Unknown configured profile: {decision.profile}.")
+    profile = profiles[0]
+    if (
+        resolved.profile is not None
+        and profile.profile_id != resolved.profile.profile_id
+    ):
+        return _invalid(
+            state,
+            f"Profile {decision.profile} conflicts with the explicitly pinned Phase 2 profile.",
+        )
+    try:
+        current = resolved.configuration.profile(profile.profile_id)
+        capability = resolved.capability_projection.capabilities[
+            next(
+                index
+                for index, item in enumerate(
+                    resolved.capability_projection.capabilities
+                )
+                if item.profile_id == profile.profile_id
+            )
+        ]
+    except (KeyError, StopIteration, ValueError):
+        return _invalid(state, "Selected profile is no longer configured.")
+
+    steps: list[ExecutableStep] = []
+    if decision.action == "prepare_corpus_content":
+        if current.preparation is None or capability.status != "preparation_available":
+            return _invalid(
+                state,
+                f"Profile {current.name} cannot prepare its configured corpus capability.",
+            )
+        if decision.alias is not None:
+            source = next(
+                (
+                    item
+                    for item in _preparable_source_projection(state, runtime)
+                    if item["source_alias"] == decision.alias
+                ),
+                None,
+            )
+            source_id = (
+                state.get("aliases", {}).get(decision.alias, {}).get("source_id")
+            )
+            if source is None or not isinstance(source_id, str):
+                return _invalid(
+                    state,
+                    "Selected source alias has no acquired, inspectable content.",
+                )
+            steps.append(
+                ExecutableStep(
+                    step_id="ingest_source",
+                    action="ingest_canonical_source",
+                    description="Ingest the selected acquired source into the configured collection.",
+                    inputs=CanonicalIngestionInputs(
+                        source_id=source_id,
+                        collection_id=current.preparation.collection_id,
+                        chunking=current.preparation.chunking,
+                    ),
+                    expected_output_type="canonical_ingestion",
+                )
+            )
+        prepare_step = ExecutableStep(
+            step_id="prepare_index",
+            action="prepare_corpus_retrieval",
+            description="Prepare only the resources configured for the selected profile.",
+            inputs=current.preparation,
+            dependencies=("ingest_source",) if decision.alias is not None else (),
+            expected_output_type="prepared_retrieval_resources",
+        )
+        steps.append(prepare_step)
+    elif decision.action == "retrieve_corpus_evidence":
+        if (
+            current.retrieval_request is None
+            or not capability.executable
+            or current.retrieval_request.context_expansion is None
+            or current.retrieval_request.context_selection is None
+        ):
+            return _invalid(
+                state,
+                f"Profile {current.name} is not ready for authenticated context registration.",
+            )
+        if not decision.query or not decision.query.strip():
+            return _invalid(state, "Corpus retrieval requires a nonempty query.")
+        try:
+            request = current.request_for_query(decision.query)
+        except (ValueError, TypeError, ValidationError) as error:
+            return _invalid(
+                state,
+                f"Configured retrieval request is incompatible ({type(error).__name__}).",
+            )
+        steps.extend(
+            (
+                ExecutableStep(
+                    step_id="retrieve_corpus",
+                    action="retrieve_corpus",
+                    description="Retrieve canonical candidates using the requested profile.",
+                    inputs=request,
+                    expected_output_type="corpus_retrieval_candidates",
+                ),
+                ExecutableStep(
+                    step_id="register_selected_evidence",
+                    action="register_retrieval_evidence",
+                    description="Authenticate and register only the selector output.",
+                    inputs=RetrievalEvidenceInputs(
+                        candidate_ids=(
+                            OutputReference(
+                                step_id="retrieve_corpus",
+                                output_type="corpus_retrieval_candidates",
+                                selection="selected_context",
+                            ),
+                        )
+                    ),
+                    dependencies=("retrieve_corpus",),
+                    expected_output_type="registered_evidence_ids",
+                ),
+            )
+        )
+    elif decision.action == "adaptive_evidence_investigation":
+        if (
+            current.adaptive_request is None
+            or not capability.executable
+            or not current.adaptive_request.select_context_for_handoff
+            or current.adaptive_request.context_selection is None
+        ):
+            return _invalid(
+                state,
+                "Adaptive profile is unavailable or has no selected-context handoff.",
+            )
+        if not decision.query or not decision.query.strip():
+            return _invalid(state, "Adaptive retrieval requires a nonempty query.")
+        from aion.evidence_coverage import EvidenceRequirementSet, RequirementEntry
+        from aion.query_understanding import EvidenceRequirement, OriginalQuery
+
+        request = current.adaptive_request.request
+        original_query = OriginalQuery(text=decision.query)
+        requirement_set = EvidenceRequirementSet(
+            original_query=original_query,
+            requirements=(
+                RequirementEntry(
+                    requirement=EvidenceRequirement(
+                        description=decision.query,
+                        basis="explicit",
+                    ),
+                    required=True,
+                    requiredness_source="explicit_user",
+                    provenance="explicitly_supplied",
+                ),
+            ),
+            provenance="explicitly_supplied",
+            completeness="possibly_incomplete",
+        )
+        try:
+            from aion.adaptive_retrieval import AdaptiveRetrievalRequest
+
+            bound_request = AdaptiveRetrievalRequest.model_validate(
+                request.model_dump(mode="python")
+                | {
+                    "original_query": original_query,
+                    "requirement_set": requirement_set,
+                    "query_analysis": None,
+                    "request_id": None,
+                }
+            )
+            adaptive_inputs = current.adaptive_request.model_copy(
+                update={"request": bound_request}
+            )
+        except (ValueError, TypeError, ValidationError) as error:
+            return _invalid(
+                state,
+                f"Adaptive profile could not bind the exact query ({type(error).__name__}).",
+            )
+        steps.extend(
+            (
+                ExecutableStep(
+                    step_id="adaptive_retrieval",
+                    action="adaptive_retrieve",
+                    description="Run bounded operational retrieval-level correction.",
+                    inputs=adaptive_inputs,
+                    expected_output_type="adaptive_retrieval_result",
+                ),
+                ExecutableStep(
+                    step_id="register_selected_evidence",
+                    action="register_retrieval_evidence",
+                    description="Authenticate and register selected adaptive context only.",
+                    inputs=RetrievalEvidenceInputs(
+                        candidate_ids=(
+                            OutputReference(
+                                step_id="adaptive_retrieval",
+                                output_type="adaptive_retrieval_result",
+                                selection="selected_context",
+                            ),
+                        )
+                    ),
+                    dependencies=("adaptive_retrieval",),
+                    expected_output_type="registered_evidence_ids",
+                ),
+            )
+        )
+    else:
+        return _invalid(state, "Unsupported Phase 2 research intent.")
+
+    remaining = max_actions - state.get("action_dispatches", 0)
+    if remaining < len(steps):
+        return {
+            "status": "budget_exhausted",
+            "limitations": state.get("limitations", [])
+            + [
+                f"Phase 2 intent requires {len(steps)} parent action steps; only {remaining} remain."
+            ],
+        }
+    identity_payload = {
+        "intent": decision.action,
+        "profile_identity": current.configuration_identity,
+        "query": decision.query,
+        "source_id": state.get("aliases", {}).get(decision.alias, {}).get("source_id")
+        if decision.alias
+        else None,
+        "steps": [step.model_dump(mode="json") for step in steps],
+    }
+    suffix = hashlib.sha256(
+        json.dumps(identity_payload, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()[:20]
+    plan = ExecutableResearchPlan(
+        plan_id=f"{runtime.run_id}:phase2:{suffix}",
+        objective=state["question"],
+        steps=tuple(steps),
+    )
+    result = ResearchPlanExecutor(
+        runtime.handlers,
+        budget=PlanExecutionBudget(max_attempted_actions=remaining),
+    ).invoke(plan, run_id=runtime.run_id)
+    # A reused completed operation incurs no new backend work, but it still
+    # consumes one logical parent plan-step allowance. Keep that admission
+    # charge separate from the executor's newly dispatched handler count.
+    newly_dispatched = result.resources.handler_dispatches
+    recovered_steps = sum(
+        item.event == "completed_result_reused" for item in result.history
+    )
+    consumed = newly_dispatched + recovered_steps
+    evidence_ids = tuple(
+        evidence_id
+        for summary in result.output_summaries
+        if summary.output_type == "registered_evidence_ids"
+        for evidence_id in summary.registered_evidence_ids
+    )
+    aliases = _add_evidence_aliases(state.get("aliases", {}), evidence_ids)
+    record = {
+        "intent": decision.action,
+        "requested_profile": current.name,
+        "profile_id": current.profile_id,
+        "profile_configuration_identity": current.configuration_identity,
+        "configuration_identity": resolved.configuration.configuration_identity,
+        "plan_id": result.plan_id,
+        "execution_status": result.status,
+        "step_results": [item.model_dump(mode="json") for item in result.step_results],
+        "output_summaries": [
+            item.model_dump(mode="json") for item in result.output_summaries
+        ],
+        "resolved_reference_uses": [
+            item.model_dump(mode="json") for item in result.resolved_reference_uses
+        ],
+        "resources": result.resources.model_dump(mode="json"),
+        "execution_history": [item.model_dump(mode="json") for item in result.history],
+        "parent_action_steps_charged": consumed,
+        "newly_dispatched_plan_steps": newly_dispatched,
+        "recovered_plan_steps": recovered_steps,
+        "terminal_outcome": next(
+            (
+                item.adaptive_terminal_outcome
+                for item in result.output_summaries
+                if item.adaptive_terminal_outcome is not None
+            ),
+            None,
+        ),
+        "evidence_ids": evidence_ids,
+    }
+    status = "action_done"
+    reqs = state.get("requirements", [])
+    if evidence_ids:
+        for operation in ("inspect_source", "read_section", "read_page"):
+            reqs, _ = _mark({**state, "requirements": reqs}, operation)
+        authenticated_branches = set()
+        for evidence_id in evidence_ids:
+            try:
+                evidence = runtime.ledger.get_evidence(evidence_id)
+                provider = runtime.workspace.resolve(
+                    evidence.passage.source_id
+                ).reference.provider
+            except (KeyError, UnknownSourceError):
+                continue
+            if provider == "wikipedia":
+                authenticated_branches.add("general")
+            elif provider == "openalex":
+                authenticated_branches.add("scholarly")
+        for branch in authenticated_branches:
+            reqs, _ = _mark({**state, "requirements": reqs}, "search", branch=branch)
+    elif decision.action in {
+        "retrieve_corpus_evidence",
+        "adaptive_evidence_investigation",
+    }:
+        status = "no_progress"
+        record["limitation"] = (
+            "retrieval completed without selected authenticated evidence"
+            if result.status in {"completed", "partially_completed", "blocked"}
+            else "retrieval or evidence registration did not complete"
+        )
+    if result.status in {"failed", "budget_exhausted"}:
+        status = "execution_failed" if result.status == "failed" else "budget_exhausted"
+    elif result.status == "blocked":
+        status = "content_unavailable"
+    event_status = result.status
+    detail = (
+        f"{decision.action} requested profile={current.name}; "
+        f"effective profile/configuration={current.configuration_identity}; "
+        f"attempted plan steps={consumed}; registered evidence={len(evidence_ids)}"
+    )
+    event = ProgressiveEvent(
+        sequence=len(state.get("events", [])),
+        stage="phase2_plan_execution",
+        action=decision.action,
+        alias=decision.alias,
+        selected_by="application",
+        status=event_status,
+        detail=detail,
+        output_references=evidence_ids,
+        elapsed_ms=result.resources.action_elapsed_ms,
+    ).model_dump(mode="json")
+    return {
+        "status": status,
+        "action_dispatches": state.get("action_dispatches", 0) + consumed,
+        "http_requests": _sum_known(
+            state.get("http_requests", 0), result.resources.http_requests
+        ),
+        "requirements": reqs,
+        "aliases": aliases,
+        "events": [*state.get("events", []), event],
+        "phase2_executions": [*state.get("phase2_executions", []), record],
+        "limitations": [
+            *state.get("limitations", []),
+            *[str(item) for item in result.limitations],
+        ],
+    }
 
 
 def _available_source_aliases(state, runtime):
@@ -1225,9 +1832,7 @@ def _decision_state(
         for alias, value in _available_section_aliases(state, runtime).items()
     }
     evidence_aliases = {}
-    for alias, value in state.get("aliases", {}).items():
-        if not alias.startswith("E"):
-            continue
+    for alias, value in _unique_evidence_aliases(state.get("aliases", {})):
         evidence = runtime.ledger.get_evidence(value["evidence_id"])
         entry = runtime.workspace.resolve(evidence.passage.source_id)
         evidence_aliases[alias] = {
@@ -1240,10 +1845,12 @@ def _decision_state(
         "route": state.get("route"),
         "requirements": reqs,
         "available_actions": options,
+        "phase2_capabilities": _phase2_planner_projection(runtime),
         "sources": source_aliases,
         "sections": section_aliases,
         "numerical_results": state.get("numeric_aliases", {}),
         "evidence_aliases": evidence_aliases,
+        "preparable_sources": _preparable_source_projection(state, runtime),
         "completed_operations": [
             {
                 "stage": event.get("stage"),
@@ -1253,7 +1860,12 @@ def _decision_state(
             }
             for event in state.get("events", [])
             if event.get("stage")
-            in {"production_action", "source_selection", "section_read"}
+            in {
+                "production_action",
+                "source_selection",
+                "section_read",
+                "phase2_plan_execution",
+            }
         ],
         "available_documents": [
             {
@@ -1273,6 +1885,19 @@ def _decision_state(
             if runtime.workspace.resolve(value["source_id"]).inspected.document_format
         ],
         "registered_claim_count": len(runtime.ledger.snapshot().claims),
+        "recent_phase2_executions": [
+            {
+                key: execution.get(key)
+                for key in (
+                    "intent",
+                    "requested_profile",
+                    "execution_status",
+                    "terminal_outcome",
+                    "evidence_ids",
+                )
+            }
+            for execution in state.get("phase2_executions", [])[-4:]
+        ],
         "budgets": {
             "model_invocations_remaining": max(
                 0, max_model_invocations - state.get("model_invocations", 0)
@@ -1694,19 +2319,18 @@ def _select_section(state, decision, runtime, max_actions):
             "limitations": update.get("limitations", [])
             + ["The section read returned no registerable passage evidence."],
         }
-    aliases = {
-        k: dict(v) for k, v in update.get("aliases", state.get("aliases", {})).items()
-    }
-    ix = sum(k.startswith("E") for k in aliases)
-    for evidence_id in evidence_refs:
-        ix += 1
-        aliases[f"E{ix}"] = {
-            "kind": "evidence",
-            "evidence_id": evidence_id,
-            "source_id": item["source_id"],
-            "section_id": item["section_id"],
-            "page_number": section.page_start,
-        }
+    aliases = _add_evidence_aliases(
+        update.get("aliases", state.get("aliases", {})),
+        evidence_refs,
+        metadata_by_id={
+            evidence_id: {
+                "source_id": item["source_id"],
+                "section_id": item["section_id"],
+                "page_number": section.page_start,
+            }
+            for evidence_id in evidence_refs
+        },
+    )
     reqs = [dict(r) for r in state.get("requirements", [])]
     for op in ("read_page", "read_section"):
         for r in reqs:
