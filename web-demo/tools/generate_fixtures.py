@@ -9,6 +9,7 @@ chat responses are deterministic test doubles. No network request is made.
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import importlib.util
 import json
@@ -931,14 +932,63 @@ def write_fixture() -> bytes:
     ).encode()
 
 
+def _describe_fixture_difference(
+    expected_bytes: bytes, actual_bytes: bytes
+) -> list[str]:
+    lines = [
+        f"expected bytes={len(expected_bytes)} sha256={hashlib.sha256(expected_bytes).hexdigest()}",
+        f"actual bytes={len(actual_bytes)} sha256={hashlib.sha256(actual_bytes).hexdigest()}",
+    ]
+    try:
+        expected_value = json.loads(expected_bytes)
+        actual_value = json.loads(actual_bytes)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        lines.append(f"canonical JSON comparison unavailable: {error}")
+        return lines
+
+    expected_canonical = json.dumps(
+        expected_value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    )
+    actual_canonical = json.dumps(
+        actual_value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    )
+    if expected_canonical == actual_canonical:
+        lines.append("canonical JSON values match; only serialized bytes differ")
+        return lines
+
+    expected_pretty = json.dumps(
+        expected_value, ensure_ascii=False, indent=2, sort_keys=True
+    )
+    actual_pretty = json.dumps(
+        actual_value, ensure_ascii=False, indent=2, sort_keys=True
+    )
+    differences = list(
+        difflib.unified_diff(
+            expected_pretty.splitlines(),
+            actual_pretty.splitlines(),
+            fromfile="regenerated canonical JSON",
+            tofile="committed canonical JSON",
+            lineterm="",
+        )
+    )
+    lines.append(f"canonical JSON values differ; unified diff lines={len(differences)}")
+    lines.extend(differences[:200])
+    if len(differences) > 200:
+        lines.append(f"... {len(differences) - 200} additional diff lines omitted")
+    return lines
+
+
 def main() -> int:
     expected = write_fixture()
     if "--check" in sys.argv:
-        if not OUTPUT.is_file() or OUTPUT.read_bytes() != expected:
+        actual = OUTPUT.read_bytes() if OUTPUT.is_file() else b""
+        if actual != expected:
             print(
                 "Fixture differs from deterministic regenerated output.",
                 file=sys.stderr,
             )
+            for line in _describe_fixture_difference(expected, actual):
+                print(f"  {line}", file=sys.stderr)
             return 1
         print(f"Fixture consistency PASS: {OUTPUT.relative_to(ROOT)}")
         return 0

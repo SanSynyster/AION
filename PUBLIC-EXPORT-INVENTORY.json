@@ -3,7 +3,7 @@
   "release_version": "0.2.0",
   "license": "Apache-2.0",
   "file_count_excluding_inventory": 349,
-  "public_content_sha256": "fa87cdadf95c2468549f624cb5b61960ca9e29102e54ddfdd97f9804e2c90242",
+  "public_content_sha256": "3b30405d446012346f102fd6468f68d81dbbe8bb958ecb142b7587d739ec9d67",
   "inventory_self_hash_excluded": true,
   "files": [
     {
@@ -1704,7 +1704,7 @@
     {
       "path": "web-demo/src/fixtures/studio-fixture.json",
       "bytes": 152302,
-      "sha256": "0ef4f51062993e10527d488d218f2e402b3f9ecd973e59795684a48bc96a0f53"
+      "sha256": "a7dbe62cea274ebb189d96600f0f2319448f9bf537dbe882c1e48edaddfd2790"
     },
     {
       "path": "web-demo/src/main.tsx",
@@ -1738,8 +1738,8 @@
     },
     {
       "path": "web-demo/tools/generate_fixtures.py",
-      "bytes": 37739,
-      "sha256": "52e248e35f69aa8eb6b350d7eaed7f83932317b44a973fade735362f837e1050"
+      "bytes": 39632,
+      "sha256": "39624e197f2fba6fd66298bfd315b8c2420f40b1ad3e4112fe011f47deebdc63"
     },
     {
       "path": "web-demo/tsconfig.app.json",
