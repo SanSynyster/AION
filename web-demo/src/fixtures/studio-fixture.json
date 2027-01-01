@@ -58,7 +58,7 @@
     ]
   },
   "fixture_kind": "synthetic_execution_replay",
-  "fixture_sha256": "5b03532656d92112e6b9e040c4036d45e097913cca0b63f129cf47a549a56dc8",
+  "fixture_sha256": "595a8491166e54f86ef4aeaf3d288168a40e73c455c7927e083f1b23dad0f51f",
   "indexes": {
     "dense_configuration_id": "dcfg:c644928056cc0e2adf6c5d1b583213ef4b110f517cb435ee3927853fa5038d76",
     "dense_index_identity": "didx:516771edbda7be1816cd3f422b30f976db4bbf520f60518ead8528c114159c37",
@@ -222,7 +222,7 @@
       "examples/232_aion_017d_rerank_context_synthesis.py": "bce30ebe04dc4bf8bdcab6263aa84bee9bb6a2e1c3e2018eefa414ee7bdf148c",
       "examples/233_aion_017e_adaptive_research.py": "bba104bd04b858afe8f97b371fd91b4eb56cc61c67701626af43b969481e8204",
       "examples/236_aion_017g3_ordinary_agentic_research.py": "b27ca3328e5648163882a2523f55634502be34d64a4b54a2f45886fdb4a31e7b",
-      "web-demo/tools/generate_fixtures.py": "39624e197f2fba6fd66298bfd315b8c2420f40b1ad3e4112fe011f47deebdc63"
+      "web-demo/tools/generate_fixtures.py": "35828a67652be8f836d0523c8e3f990926d0c1c4962bf48be81746cdfe2d62c1"
     }
   },
   "question": "Which documented calibration procedure reduced thermal drift in the fictional Lumen Array detector, and by how much?",

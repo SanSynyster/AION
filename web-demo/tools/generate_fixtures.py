@@ -13,6 +13,7 @@ import difflib
 import hashlib
 import importlib.util
 import json
+import math
 import re
 import subprocess
 import sys
@@ -978,20 +979,139 @@ def _describe_fixture_difference(
     return lines
 
 
+def _valid_fixture_digest(payload: object) -> bool:
+    if not isinstance(payload, dict) or not isinstance(
+        payload.get("fixture_sha256"), str
+    ):
+        return False
+    body = {key: value for key, value in payload.items() if key != "fixture_sha256"}
+    canonical = json.dumps(
+        body, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    )
+    return (
+        hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        == payload["fixture_sha256"]
+    )
+
+
+def _is_fts5_score(parent: object, key: str) -> bool:
+    semantics = "sqlite_fts5_bm25_lower_is_better"
+    if not isinstance(parent, dict):
+        return False
+    if key == "score":
+        return parent.get("score_type", parent.get("score_semantics")) == semantics
+    if key == "original_score":
+        passage = parent.get("winning_passage")
+        return (
+            parent.get("component") == "sparse"
+            and parent.get("score_direction") == "lower_is_better"
+            and isinstance(passage, dict)
+            and passage.get("score_semantics") == semantics
+        )
+    if key == "retrieval_score":
+        components = parent.get("component_provenance")
+        sparse = components.get("sparse") if isinstance(components, dict) else None
+        passage = sparse.get("winning_passage") if isinstance(sparse, dict) else None
+        return isinstance(passage, dict) and passage.get("score_semantics") == semantics
+    return False
+
+
+def _fixture_semantic_differences(
+    expected: object, actual: object
+) -> tuple[list[str], list[str]]:
+    differences: list[str] = []
+    tolerated: list[str] = []
+
+    def compare(
+        path: str, left: object, right: object, parent: object, key: str
+    ) -> None:
+        if type(left) is not type(right):
+            differences.append(f"{path}: expected {left!r}, actual {right!r}")
+            return
+        if isinstance(left, dict):
+            for child_key in sorted(set(left) | set(right)):
+                if path == "$" and child_key == "fixture_sha256":
+                    continue
+                child = f"{path}[{json.dumps(child_key, ensure_ascii=False)}]"
+                if child_key not in left or child_key not in right:
+                    differences.append(f"{child}: key presence differs")
+                else:
+                    compare(child, left[child_key], right[child_key], left, child_key)
+            return
+        if isinstance(left, list):
+            if len(left) != len(right):
+                differences.append(
+                    f"{path}: list lengths {len(left)} and {len(right)} differ"
+                )
+                return
+            for index, (left_item, right_item) in enumerate(
+                zip(left, right, strict=True)
+            ):
+                compare(f"{path}[{index}]", left_item, right_item, parent, key)
+            return
+        if left == right:
+            return
+        if (
+            type(left) is float
+            and type(right) is float
+            and math.isfinite(left)
+            and math.isfinite(right)
+            and _is_fts5_score(parent, key)
+        ):
+            ulp = max(math.ulp(left), math.ulp(right))
+            if abs(left - right) <= 2 * ulp:
+                tolerated.append(
+                    f"{path}: SQLite FTS5 BM25 score differs by at most 2 ULP"
+                )
+                return
+        differences.append(f"{path}: expected {left!r}, actual {right!r}")
+
+    compare("$", expected, actual, None, "")
+    return differences, tolerated
+
+
+def _compare_fixture_bytes(
+    expected_bytes: bytes, actual_bytes: bytes
+) -> tuple[bool, list[str], list[str]]:
+    try:
+        expected = json.loads(expected_bytes)
+        actual = json.loads(actual_bytes)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return False, ["fixture is not valid UTF-8 JSON"], []
+    if not _valid_fixture_digest(expected) or not _valid_fixture_digest(actual):
+        return False, ["one or both fixture_sha256 values do not verify"], []
+    differences, tolerated = _fixture_semantic_differences(expected, actual)
+    return not differences, differences, tolerated
+
+
 def main() -> int:
     expected = write_fixture()
     if "--check" in sys.argv:
         actual = OUTPUT.read_bytes() if OUTPUT.is_file() else b""
         if actual != expected:
+            matches, differences, tolerated = _compare_fixture_bytes(expected, actual)
+            if matches:
+                if tolerated:
+                    print(
+                        f"Fixture consistency PASS: {OUTPUT.relative_to(ROOT)} "
+                        f"(accepted {len(tolerated)} SQLite FTS5 BM25 score representations within 2 ULP)"
+                    )
+                else:
+                    print(
+                        f"Fixture consistency PASS: {OUTPUT.relative_to(ROOT)} "
+                        "(canonical JSON values match)"
+                    )
+                return 0
             print(
                 "Fixture differs from deterministic regenerated output.",
                 file=sys.stderr,
             )
             for line in _describe_fixture_difference(expected, actual):
                 print(f"  {line}", file=sys.stderr)
+            for line in differences:
+                print(f"  semantic mismatch: {line}", file=sys.stderr)
             return 1
         print(f"Fixture consistency PASS: {OUTPUT.relative_to(ROOT)}")
-        return 0
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_bytes(expected)
     print(f"Generated {OUTPUT.relative_to(ROOT)} ({len(expected)} bytes)")
